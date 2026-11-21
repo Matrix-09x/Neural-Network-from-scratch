@@ -186,18 +186,18 @@ def cross0ver(selected_candidate,population) :
 
             child_weight = []
             second_child_weight = []
-            blending_per = random.uniform(0,1)
+           
             for a , b  in zip(weights_a,weights_b) :
                 child_a_array = []
                 child_b_array = []
-
+                  
                 for i,j in  zip(a,b) :
-                    
-                    child_a_value = (blending_per * i) + ((1-blending_per) * j)
-                    child_b_value = ((1-blending_per) * i) + (blending_per * j)
-                    child_a_array.append(child_a_value)
-                    child_b_array.append(child_b_value)
-
+                    selceted_val = random.choice([i,j])
+                    child_a_array.append(selceted_val)
+                    if selceted_val == i :
+                        child_b_array.append(j)
+                    else :
+                        child_b_array.append(i)
                 child_a_array = np.array(child_a_array)
                 child_b_array = np.array(child_b_array)
 
@@ -215,11 +215,14 @@ def cross0ver(selected_candidate,population) :
             child_b = []
  
             for a,b in zip(bias_a,bias_b) :
-                child_a_value = (blending_per * a) + ((1-blending_per) * b )
-                child_b_value = (blending_per * b) + ((1-blending_per) * a)
-                child_a.append(child_a_value)
-                child_b.append(child_b_value)
+               selceted_val = random.choice([a,b])
+               child_a.append(selceted_val)
 
+               if selceted_val == i :
+                   child_b.append(j)
+
+               else :
+                   child_b.append(i)
             child_a = np.array(child_a)
             child_b = np.array(child_b)
 
@@ -234,10 +237,13 @@ def cross0ver(selected_candidate,population) :
                 child_a = []
                 child_b = []
                 for i,j in zip(a,b) :
-                    child_a_value = blending_per * i + (1-blending_per) * j
-                    child_b_value =blending_per * j+ (1-blending_per) *  i
-                    child_a.append(child_a_value)
-                    child_b.append(child_b_value)
+                    
+                    selceted_val = random.choice([i,j])
+                    child_a.append(selceted_val)
+                    if selceted_val == i :
+                        child_b.append(j)
+                    else :
+                        child_b.append(i)
 
                 child_a = np.array(child_a)
                 child_b = np.array(child_b)
@@ -253,10 +259,17 @@ def cross0ver(selected_candidate,population) :
             child_b = []
 
             for a,b in zip(output_bias_a,output_bias_b) :
-                child_a_value = blending_per * a + (1-blending_per) * b
-                child_b_value = blending_per * b + (1-blending_per) * a
-                child_a.append(child_a_value)
-                child_b.append(child_b_value)
+                
+               selceted_val = random.choice([a,b])
+               child_a.append(selceted_val)
+
+               if selceted_val == i :
+                   child_b.append(j)
+
+               else :
+                   child_b.append(i)
+                
+              
 
             child_a  = np.array(child_a)
             child_b = np.array(child_b)
@@ -270,7 +283,7 @@ def cross0ver(selected_candidate,population) :
 
             for i in range(1,3) :
                 mutation_prob = random.uniform(0,1)
-                if mutation_prob <= 0.02:
+                if mutation_prob <= 0.02:                                                                
                     if i == 1 :
                         child_parameters = mutation(child_parameters)
                     else :
@@ -307,19 +320,20 @@ def lap_completion(current_car_x ,current_car_y , car_x,car_y,target_Cords_1,tar
 
    
 
-def fitness_function(frame_survived,lap_counter,checkpoint_progress ,distance) :
+def fitness_function(lap_counter,checkpoint_progress ,distance,velocity) :
 
-    norm_frame_survived = frame_survived / 1800
+  
     norm_lap_counter = lap_counter
     norm_checkpoint_prog = checkpoint_progress/5
     norm_distance = min(distance/3000,1)
-    score = norm_frame_survived *  0.1 + norm_distance * 0.2 + norm_checkpoint_prog * 2 + norm_lap_counter *20
-
+    norm_velocity = velocity/5
+    score = norm_distance * 0.1 + norm_checkpoint_prog * 2 + norm_lap_counter *20 + 0.2 * norm_velocity * norm_checkpoint_prog                                                                                                                                                       
     return score
     
 
 
 def cal_population_diversity(population) :
+
 
     population_diff = []
     for ind,cars in enumerate(population) :
@@ -370,7 +384,6 @@ for i in range(1,51):
     print(f'generation no : {g}')
     car_distance_list = []
     lap_counter_list = []
-    
 
     for index,popu in enumerate(population):
         checkpoint_progress = 0
@@ -389,13 +402,15 @@ for i in range(1,51):
         lap_counter = 0
         timer = 0
         timer_limit = 1800
+        total_speed = 0
         while running :
              
 
             if timer >= timer_limit :
+                avg_velocity = total_speed / frame_survived
                 car_x , car_y = 577 , 629 
                 rotate = 90
-                fitness = fitness_function(frame_survived,lap_counter,checkpoint_progress,total_distance)
+                fitness = fitness_function(lap_counter,checkpoint_progress,total_distance,avg_velocity)
                 fitness_scores.append(fitness)
                 car_distance_list.append(total_distance)
                 total_distance = 0
@@ -486,8 +501,8 @@ for i in range(1,51):
             distance_travelled = math.sqrt((car_x-current_car_x)**2 + (car_y - current_car_y)**2)
 
             total_distance += distance_travelled
-
-            temp_fitness = fitness_function(frame_survived,lap_counter,checkpoint_progress,total_distance)
+            avg_velocity = total_speed/frame_survived
+            temp_fitness = fitness_function(lap_counter,checkpoint_progress,total_distance,avg_velocity)
             font_4_render = font_4.render(f'Current fitness score : {temp_fitness:.3f}',True,(100,220,140))
             if fitness_scores == [] :
                 font_5_render = font_5.render(f'Best fitness : -----',True,(100,220,140))
@@ -558,11 +573,9 @@ for i in range(1,51):
             velocity = velocity * 0.99
             velocity  = min(5,velocity)
             velocity = max(velocity,-5)
-        
+            total_speed += abs(velocity)
 
             
-        
-      
             steering = output_activated_values[0] - output_activated_values[1]
             rotation_change = max_steering * steering 
             rotate = rotate + rotation_change
@@ -648,10 +661,11 @@ for i in range(1,51):
                     correct_position = True
         
             if not correct_position :
+                avg_velocity = total_speed/frame_survived
 
                 car_x , car_y = 577 , 629
                 rotate = 90
-                fitness = fitness_function(frame_survived,lap_counter,checkpoint_progress,total_distance)
+                fitness = fitness_function(lap_counter,checkpoint_progress,total_distance,avg_velocity)
                 # print(f'fitness score | {fitness}')
                 # print(f'lap counter | {lap_counter}')
                 # print(f'ditance travelled  |{total_distance}')
