@@ -153,8 +153,8 @@ def mutation(paramerters) :
     for metrics in paramerters :
         for i in np.ndindex(metrics.shape) :
             per_parameter = random.uniform(0,1)
-            if per_parameter <= 0.05 :
-                replaced_number = metrics[i] + random.uniform(-0.1,0.1)
+            if per_parameter <= 0.1 :
+                replaced_number = metrics[i] + random.gauss(0,0.3)
                 metrics[i] = replaced_number
 
     return paramerters
@@ -218,11 +218,11 @@ def cross0ver(selected_candidate,population) :
                selceted_val = random.choice([a,b])
                child_a.append(selceted_val)
 
-               if selceted_val == i :
-                   child_b.append(j)
+               if selceted_val == a :
+                   child_b.append(b)
 
                else :
-                   child_b.append(i)
+                   child_b.append(a)
             child_a = np.array(child_a)
             child_b = np.array(child_b)
 
@@ -263,11 +263,11 @@ def cross0ver(selected_candidate,population) :
                selceted_val = random.choice([a,b])
                child_a.append(selceted_val)
 
-               if selceted_val == i :
-                   child_b.append(j)
+               if selceted_val == a :
+                   child_b.append(b)
 
                else :
-                   child_b.append(i)
+                   child_b.append(a)
                 
               
 
@@ -281,13 +281,11 @@ def cross0ver(selected_candidate,population) :
             child_parameters = [child_weight,child_bias,child_output_weights,child_output_bias]
             second_child_parameters =  [second_child_weight,second_child_bias,second_child_output_weight,second_child_output_bias]
 
-            for i in range(1,3) :
-                mutation_prob = random.uniform(0,1)
-                if mutation_prob <= 0.02:                                                                
-                    if i == 1 :
-                        child_parameters = mutation(child_parameters)
-                    else :
-                        second_child_parameters = mutation(second_child_parameters)
+      
+                
+            child_parameters = mutation(child_parameters)
+                    
+            second_child_parameters = mutation(second_child_parameters)
                     
 
 
@@ -377,7 +375,7 @@ max_steering = 3
 
 
 
-for i in range(1,51):
+for i in range(1,16):
 
     g += 1 
     font_3_render = font_3.render(f'Generation {g}',True,(150,180,195))
@@ -458,13 +456,15 @@ for i in range(1,51):
             car_y -= velocity * math.cos(math.radians(rotate))
 
             
-            checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,154,524,600,'vertical')
-            checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,127,324,399,'vertical')
-            checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,515,157,230,'vertical')
-            checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,747,545,599,'vertical')
-            checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,499,430,535,'horizontal')
-            lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,417,523,602,'vertical')
-
+            checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,219,593,701,'vertical')
+            checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,181,309,415,'vertical')
+            checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,732,71,175,'vertical')
+            checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,1062,623,700,'vertical')
+            checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,558,612,761,'horizontal')
+            lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,593,592,704,'vertical')
+                                                                                                        
+    
+            
             if checkpoint_progress == 0 :
                 if checkpoint_1 :
                     timer = 0
@@ -587,7 +587,7 @@ for i in range(1,51):
                 for index_2, h in enumerate(hidden_cords) :
                     weightss = weights[index_2][index]
                     weightss_mag= abs(weights[index_2][index])
-                    brightness = int(weightss_mag*255)
+                    brightness = min(int(weightss_mag*255),255)
                     
                     if weightss > 0 :
                         pygame.draw.line(window,(0,brightness,brightness),i,h,1)
@@ -601,7 +601,7 @@ for i in range(1,51):
                 for index_2,o in enumerate(output_cords) :
                     out_weights = output_weight[index_2][index]
                     out_weightss_mag = abs(output_weight[index_2][index])
-                    brightness = int(out_weightss_mag*255)
+                    brightness = min(int(out_weightss_mag*255),255)
 
                     if out_weights > 0 :
                         pygame.draw.line(window,(0,brightness,brightness),h,o,1)
