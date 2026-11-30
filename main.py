@@ -7,6 +7,7 @@ import math
 
 import random
 
+import matplotlib.pyplot as plt
 
 pygame .init()
 
@@ -65,8 +66,8 @@ sensor_length  = 150
 sensor_angles = [0,-90,-60,-30,30,60,90]
 
 input_cords = [(940,150),(940,220),(940,290),(940,360),(940,430),(940,500),(940,570)]
-hidden_cords =[(1060,150),(1060,210),(1060,270),(1060,330),(1050,390),(1060,450),(1060,510),(1060,570)]
-output_cords = [(1190,260),(1190,360),(1190,460)]
+hidden_cords =[(1060,150),(1060,210),(1060,270),(1060,330),(1060,390),(1060,450),(1060,510),(1060,570)]
+output_cords = [(1190,250),(1190,315),(1190,385),(1190,455)]
 
 
 def sensor_length_cal(car_x,car_y,rotate,sensorlength,surface) :
@@ -297,13 +298,21 @@ def cross0ver(selected_candidate,population) :
     return new_generation
 
 
-def lap_completion(current_car_x ,current_car_y , car_x,car_y,target_Cords_1,target_cords_1_1,target_Cords_1_2,type) :
+def lap_completion(current_car_x ,current_car_y , car_x,car_y,target_Cords_1,target_cords_1_1,target_Cords_1_2,type,direction) :
     if type == 'vertical' : 
        
-        if car_x <  target_Cords_1 and current_car_x >= target_Cords_1 and current_car_y >= target_cords_1_1 and current_car_y <= target_Cords_1_2 :
-            return True
-        else :
-            return False
+        if direction == 'left' :
+            if car_x <  target_Cords_1 and current_car_x >= target_Cords_1 and current_car_y >= target_cords_1_1 and current_car_y <= target_Cords_1_2 :
+                return True
+            else :
+                return False
+        elif direction == 'right' :
+            if car_x > target_Cords_1 and current_car_x <= target_Cords_1 and current_car_y >= target_cords_1_1 and  current_car_y <= target_Cords_1_2 :
+                return True
+                                                                                                                                    
+            else :
+                return False
+
     elif type == 'horizontal' :
 
         if car_y < target_Cords_1  and current_car_y >= target_Cords_1  and current_car_x >= target_cords_1_1 and  current_car_x <= target_Cords_1_2 :
@@ -373,9 +382,14 @@ friction = 0.99
 max_braking  = 0.2
 max_steering = 3
 
+best_fitness = []
+max_lap_count = []
+avg_fitness = []
+population_diversity_list = []
 
+total_generation = 300
 
-for i in range(1,16):
+for i in range(1,total_generation+1):
 
     g += 1 
     font_3_render = font_3.render(f'Generation {g}',True,(150,180,195))
@@ -384,6 +398,7 @@ for i in range(1,16):
     lap_counter_list = []
 
     for index,popu in enumerate(population):
+        render = (index == 0  and g % 10 == 0)
         checkpoint_progress = 0
         lap_counter = 0
         velocity = 0 
@@ -399,7 +414,7 @@ for i in range(1,16):
         total_distance = 0
         lap_counter = 0
         timer = 0
-        timer_limit = 1800
+        timer_limit = 600
         total_speed = 0
         while running :
              
@@ -417,7 +432,7 @@ for i in range(1,16):
                 checkpoint_progress = 0
                 break 
                 
-
+ 
 
             
             timer  += 1
@@ -431,15 +446,6 @@ for i in range(1,16):
 
         
             
-            
-            window.fill('green')
-
-            window.blit(displat_track,(0,107))
-            pygame.draw.rect(window,(10,14,28),(900,0,380,720))
-            window.blit(font_render,(958,30))
-            window.blit(font_2_render,(950 , 75))
-            window.blit(font_3_render,(910,105))
-            window.blit(font_7_render,(1190,105))
 
 
                 
@@ -456,13 +462,13 @@ for i in range(1,16):
             car_y -= velocity * math.cos(math.radians(rotate))
 
             
-            checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,219,593,701,'vertical')
-            checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,181,309,415,'vertical')
-            checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,732,71,175,'vertical')
-            checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,1062,623,700,'vertical')
-            checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,558,612,761,'horizontal')
-            lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,593,592,704,'vertical')
-                                                                                                        
+            checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,219,593,701,'vertical','left')
+            checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,181,309,415,'vertical','left')
+            checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,732,71,175,'vertical','right')
+            checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,1062,623,700,'vertical','left')
+            checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,558,612,761,'horizontal','none')
+            lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,593,592,704,'vertical','left')
+                                                                                                                                        
     
             
             if checkpoint_progress == 0 :
@@ -503,28 +509,11 @@ for i in range(1,16):
             total_distance += distance_travelled
             avg_velocity = total_speed/frame_survived
             temp_fitness = fitness_function(lap_counter,checkpoint_progress,total_distance,avg_velocity)
-            font_4_render = font_4.render(f'Current fitness score : {temp_fitness:.3f}',True,(100,220,140))
-            if fitness_scores == [] :
-                font_5_render = font_5.render(f'Best fitness : -----',True,(100,220,140))
-                font_6_render = font_6.render(f'Average fitness : -----',True,(100,220,140))
-            else :
-                font_5_render = font_5.render(f'Best fitness : {max(fitness_scores):.3f}',True,(100,220,140))
-                font_6_render = font_6.render(f'Average fitness : {sum(fitness_scores)/len(fitness_scores):.3f}',True,(100,220,140))
-                                                                                               
                                                                                                           
 
-            window.blit(font_4_render,(910,600))
-            window.blit(font_5_render,(1156,600))
-            window.blit(font_6_render,(910,620))
                 
       
             
-
-            rotated_image = pygame.transform.rotate(scaled_car_image,rotate)
-
-            rotated_rect = rotated_image.get_rect()
-
-            rotated_rect.center =  (car_x* 0.703125 , car_y * 0.703125 + 107)
 
             distances = []
             x_ends = []
@@ -581,73 +570,101 @@ for i in range(1,16):
             rotate = rotate + rotation_change
 
                 
-
-            
-            for index,i in enumerate(input_cords):
-                for index_2, h in enumerate(hidden_cords) :
-                    weightss = weights[index_2][index]
-                    weightss_mag= abs(weights[index_2][index])
-                    brightness = min(int(weightss_mag*255),255)
+            if render == True :
                     
-                    if weightss > 0 :
-                        pygame.draw.line(window,(0,brightness,brightness),i,h,1)
-                    elif weightss < 0 :
-                        pygame.draw.line(window,(int(brightness * 0.7),0,brightness),i,h,1)
-                    else :
-                        pygame.draw.line(window,(65,75,95),i,h,1)
+                    window.fill('green')
 
+                    window.blit(displat_track,(0,107))
+                    pygame.draw.rect(window,(10,14,28),(900,0,380,720))
 
-            for index,h in enumerate(hidden_cords) :
-                for index_2,o in enumerate(output_cords) :
-                    out_weights = output_weight[index_2][index]
-                    out_weightss_mag = abs(output_weight[index_2][index])
-                    brightness = min(int(out_weightss_mag*255),255)
+                    rotated_image = pygame.transform.rotate(scaled_car_image,rotate)
 
-                    if out_weights > 0 :
-                        pygame.draw.line(window,(0,brightness,brightness),h,o,1)
+                    rotated_rect = rotated_image.get_rect()
 
-                    elif out_weights < 0 :
-                        pygame.draw.line(window,(int(brightness * 0.7),0,brightness),h,o,1)
-
-                    else :
-                        pygame.draw.line(window,(65,75,95),h,o,1)
-        
-
-            for i,n in zip(input_cords,normalized_inputs) :
-                brightness = int(n * 255)
-                pygame.draw.circle(window,(0,110,145),i,19)
-                pygame.draw.circle(window,(0,200,230),i,14,width=2)
-                pygame.draw.circle(window,(int(brightness * 0.08),int(brightness*0.39),brightness),i,12)
-
-            for i,a in zip(hidden_cords,activated_values) :
-                acti = min(a,1)
-                brightness = int(acti * 255)
-                pygame.draw.circle(window,(145,45,210),i,19)
-                pygame.draw.circle(window,(190,70,255),i,15,width=3)
-                pygame.draw.circle(window,(brightness,0,brightness),i,12)
-
-            selected = np.argmax(output_layer)
-            for index,i in enumerate(output_cords) :
-                pygame.draw.circle(window,(0,100,45),i,19)
-                pygame.draw.circle(window,(0,200,100),i,14,width=2)
-                if index == selected :
-                    pygame.draw.circle(window,(0,255,0),i,12)
-                else :
-                    pygame.draw.circle(window,(0,80,0),i,12)
-                
-           
-        
-   
-
-
-            for x_e,y_e in zip(x_ends,y_ends) :
-
-                pygame.draw.line(window,'yellow',[car_x * 0.703125,car_y*0.703125 + 107],[x_e*0.703125,y_e*0.703125 + 107],width=1)
+                    rotated_rect.center =  (car_x* 0.703125 , car_y * 0.703125 + 107)
+                    window.blit(font_render,(958,30))
+                    window.blit(font_2_render,(950 , 75))
+                    window.blit(font_3_render,(910,105))
+                    window.blit(font_7_render,(1190,105))
             
+                    font_4_render = font_4.render(f'Current fitness score : {temp_fitness:.3f}',True,(100,220,140))
+                    if fitness_scores == [] :
+                        font_5_render = font_5.render(f'Best fitness : -----',True,(100,220,140))
+                        font_6_render = font_6.render(f'Average fitness : -----',True,(100,220,140))
+                    else :
+                        font_5_render = font_5.render(f'Best fitness : {max(fitness_scores):.3f}',True,(100,220,140))
+                        font_6_render = font_6.render(f'Average fitness : {sum(fitness_scores)/len(fitness_scores):.3f}',True,(100,220,140))
+                                                                                                
+                    window.blit(font_4_render,(910,600))
+                    window.blit(font_5_render,(1156,600))
+                    window.blit(font_6_render,(910,620))
+                    for index,i in enumerate(input_cords):
+                        for index_2, h in enumerate(hidden_cords) :
+                            weightss = weights[index_2][index]
+                            weightss_mag= abs(weights[index_2][index])
+                            brightness = min(int(weightss_mag*255),255)
+                            
+                            if weightss > 0 :
+                                pygame.draw.line(window,(0,brightness,brightness),i,h,1)
+                            elif weightss < 0 :
+                                pygame.draw.line(window,(int(brightness * 0.7),0,brightness),i,h,1)
+                            else :
+                                pygame.draw.line(window,(65,75,95),i,h,1)
 
 
-            window.blit(rotated_image ,rotated_rect)
+                    for index,h in enumerate(hidden_cords) :
+                        for index_2,o in enumerate(output_cords) :
+                            out_weights = output_weight[index_2][index]
+                            out_weightss_mag = abs(output_weight[index_2][index])
+                            brightness = min(int(out_weightss_mag*255),255)
 
+                            if out_weights > 0 :
+                                pygame.draw.line(window,(0,brightness,brightness),h,o,1)
+
+                            elif out_weights < 0 :
+                                pygame.draw.line(window,(int(brightness * 0.7),0,brightness),h,o,1)
+
+                            else :
+                                pygame.draw.line(window,(65,75,95),h,o,1)
+                
+
+                    for i,n in zip(input_cords,normalized_inputs) :
+                        brightness = int(n * 255)
+                        pygame.draw.circle(window,(0,110,145),i,19)
+                        pygame.draw.circle(window,(0,200,230),i,14,width=2)
+                        pygame.draw.circle(window,(int(brightness * 0.08),int(brightness*0.39),brightness),i,12)
+
+                    for i,a in zip(hidden_cords,activated_values) :
+                        acti = min(a,1)
+                        brightness = int(acti * 255)
+                        pygame.draw.circle(window,(145,45,210),i,19)
+                        pygame.draw.circle(window,(190,70,255),i,15,width=3)
+                        pygame.draw.circle(window,(brightness,0,brightness),i,12)
+
+                    selected = np.argmax(output_layer)
+                    for index,i in enumerate(output_cords) :
+                        pygame.draw.circle(window,(0,100,45),i,19)
+                        pygame.draw.circle(window,(0,200,100),i,14,width=2)
+                        if index == selected :
+                            pygame.draw.circle(window,(0,255,0),i,12)
+                        else :
+                            pygame.draw.circle(window,(0,80,0),i,12)
+                        
+                
+                
+        
+
+
+                    for x_e,y_e in zip(x_ends,y_ends) :
+
+                        pygame.draw.line(window,'yellow',[car_x * 0.703125,car_y*0.703125 + 107],[x_e*0.703125,y_e*0.703125 + 107],width=1)
+                    
+
+
+                    window.blit(rotated_image ,rotated_rect)
+                    
+                    pygame.display.flip()
+                    clock.tick(60)
         
 
 
@@ -683,9 +700,8 @@ for i in range(1,16):
             
             
 
-            pygame.display.flip()
 
-            clock.tick(60)
+         
 
         if running == False :
             break 
@@ -703,7 +719,12 @@ for i in range(1,16):
 
     
     population  = new_generation
- 
+    best_fitness.append(max(fitness_scores))
+    max_lap_count.append(max(lap_counter_list))
+    avg_fitness.append(sum(fitness_scores)/len(fitness_scores))
+    population_diversity_list.append(diversity)
+
+
     print(f'Population size| {len(population)}')
     print(f'Best fitness | {max(fitness_scores)}')
     print(f'Average fitness | {sum(fitness_scores)/len(fitness_scores)}')
@@ -713,8 +734,33 @@ for i in range(1,16):
     print(f'lap count {lap_counter_list}')
 
     fitness_scores = []
+
     
 
 
 pygame.quit()
 
+
+x = range(1,len(total_generation)+1)
+
+
+fig, axes = plt.subplots(2,2,figsize=(12, 8))
+
+axes[0,0].plot(x, best_fitness,color='blue')
+axes[0,0].set_title('Best fitness')
+
+axes[0,1].plot(x, avg_fitness,color='red')
+axes[0,1].set_title('Avg Fitness')
+
+axes[1,0].plot(x, population_diversity_list,color='orange')
+axes[1,0].set_title('Population Diversity')
+
+axes[1,1].plot(x, max_lap_count,color='green')
+axes[1,1].set_title('Maximum Lap Count')
+
+for ax in axes.flat:
+    ax.set_xlabel('Generation')
+    ax.grid(True,alpha=0.3)
+
+plt.tight_layout()
+plt.show()
