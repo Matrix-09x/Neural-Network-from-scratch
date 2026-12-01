@@ -315,7 +315,7 @@ def lap_completion(current_car_x ,current_car_y , car_x,car_y,target_Cords_1,tar
 
     elif type == 'horizontal' :
 
-        if car_y < target_Cords_1  and current_car_y >= target_Cords_1  and current_car_x >= target_cords_1_1 and  current_car_x <= target_Cords_1_2 :
+        if car_y > target_Cords_1  and current_car_y <= target_Cords_1  and current_car_x >= target_cords_1_1 and  current_car_x <= target_Cords_1_2 :
             return True
 
         else :
@@ -364,6 +364,14 @@ def cal_population_diversity(population) :
     return population_avg
 
 
+
+
+
+    
+    
+
+
+
 population = population_func(100)
 
 frame_survived = 0
@@ -388,6 +396,8 @@ avg_fitness = []
 population_diversity_list = []
 
 total_generation = 300
+
+
 
 for i in range(1,total_generation+1):
 
@@ -432,8 +442,21 @@ for i in range(1,total_generation+1):
                 checkpoint_progress = 0
                 break 
                 
- 
 
+            if lap_counter >= 3 :
+                avg_velocity = total_speed / frame_survived
+                car_x , car_y = 577 , 629 
+                rotate = 90
+                fitness = fitness_function(lap_counter,checkpoint_progress,total_distance,avg_velocity)
+                fitness_scores.append(fitness)
+                car_distance_list.append(total_distance)
+                total_distance = 0
+                lap_counter_list.append(lap_counter)
+                frame_survived = 0
+                checkpoint_progress = 0
+                break 
+
+            
             
             timer  += 1
             
@@ -461,7 +484,22 @@ for i in range(1,total_generation+1):
             car_x -=  velocity * math.sin(math.radians(rotate))
             car_y -= velocity * math.cos(math.radians(rotate))
 
-            
+            if car_x  > 593  and current_car_x <= 593 and current_car_y >=  592 and current_car_y <= 704 :
+                avg_velocity = total_speed / frame_survived
+                car_x , car_y = 577 , 629 
+                rotate = 90
+                fitness = fitness_function(lap_counter,checkpoint_progress,total_distance,avg_velocity)
+                fitness_scores.append(fitness)
+                car_distance_list.append(total_distance)
+                total_distance = 0
+                lap_counter_list.append(lap_counter)
+                frame_survived = 0
+                checkpoint_progress = 0
+                break 
+
+
+
+                                                              
             checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,219,593,701,'vertical','left')
             checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,181,309,415,'vertical','left')
             checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,732,71,175,'vertical','right')
