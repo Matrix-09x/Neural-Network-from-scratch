@@ -394,8 +394,11 @@ best_fitness = []
 max_lap_count = []
 avg_fitness = []
 population_diversity_list = []
+best_car_index = []
 
 total_generation = 300
+
+gen_parameters_l = []
 
 
 
@@ -406,7 +409,8 @@ for i in range(1,total_generation+1):
     print(f'generation no : {g}')
     car_distance_list = []
     lap_counter_list = []
-
+    gen_parameters_l.append(population)
+    
     for index,popu in enumerate(population):
         render = (index == 0  and g % 10 == 0)
         checkpoint_progress = 0
@@ -754,6 +758,8 @@ for i in range(1,total_generation+1):
 
 
 
+    fitness_score_ar = np.array(fitness_scores)
+    best_car_index.append(np.argmax(fitness_score_ar))
 
     
     population  = new_generation
@@ -772,6 +778,18 @@ for i in range(1,total_generation+1):
     print(f'lap count {lap_counter_list}')
 
     fitness_scores = []
+
+    if g == 300 :
+        best_fitness_ar = np.array(best_fitness)
+        # best_car  = np.max(best_fitness_ar)
+        best_cargen_index = np.argmax(best_fitness_ar)
+
+        best_car_parameters = gen_parameters_l[best_cargen_index][best_car_index[best_cargen_index]]
+
+                            
+        weights , biases , output_weight , output_bias  = best_car_parameters
+        np.savez('best_car.npz',weights=weights,biases=biases,output_weight=output_weight,output_bias=output_bias)
+
 
     
 

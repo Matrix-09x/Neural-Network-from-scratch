@@ -1,7 +1,7 @@
 import numpy as np 
 import random as rd
 import string 
-Target_string = 'neurodrive is the best project'
+Target_string = 'hello world'
 
 
 population_szie = 150
