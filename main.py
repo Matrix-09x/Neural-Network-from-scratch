@@ -385,7 +385,7 @@ def evaluation(best_car_parameters,run,starts,render) :
      success = 0
      for i in range(0,run) :
           velocity = 0 
-          car_x = starts[i][0], starts[i][1]
+          car_x , car_y = starts[i][0], starts[i][1]
           current_car_x , current_car_y = starts[i][0], starts[i][1]
           rotate = starts[i][2]
 
@@ -476,7 +476,7 @@ def evaluation(best_car_parameters,run,starts,render) :
                      x_ends.append(x_end)
                      y_ends.append(y_end)
                     
-               normalized_inputs = normalization(distance,sensor_length)
+               normalized_inputs = normalization(distances,sensor_length)
                input_velocity = velocity/max_speed  
                normalized_inputs = np.append(normalized_inputs,input_velocity)
 
@@ -487,7 +487,7 @@ def evaluation(best_car_parameters,run,starts,render) :
                                     value = activation(i)
                                     activated_values.append(value)
                                     
-               activated_values =  np.array(activated_values) + output_bias
+               activated_values =  np.array(activated_values) 
                
                output_layer = np.dot(output_weight,activated_values) + output_bias
                
@@ -603,14 +603,25 @@ def evaluation(best_car_parameters,run,starts,render) :
                                                 
                             pygame.display.flip()
                             clock.tick(60)
-    
-               
+
+               correct_position = False
+               if (car_x > 0 and car_x < 1280)  and (car_y > 0 and car_y  < 720)  :
+                            cords = road_mask.get_at((int(car_x),int(car_y))) 
+                            if cords == 1 :
+                                   correct_position = True
+
+               if not correct_position :
+                      break
+
+
+          if running == False :
+            break 
      success_percent  =  success/run  * 100 
 
      return success_percent
                
 
-
+hard_maxx = 1000
 
 
 population = population_func(100)
@@ -643,7 +654,9 @@ gen_parameters_l = []
 
 gen_tracker = True
 
-while gen_tracker : 
+last_test_gen = -10000
+
+while gen_tracker and g < total_generation: 
 
     g += 1 
     font_3_render = font_3.render(f'Generation {g}',True,(150,180,195))
@@ -982,14 +995,16 @@ while gen_tracker :
                 
             
             
-
+        
 
          
 
         if running == False :
             break 
 
-    
+
+    if not running :
+           break
   
     diversity = cal_population_diversity(population)
 
@@ -1020,28 +1035,32 @@ while gen_tracker :
 
     fitness_scores = []
 
-    if lap_counter >= 3 :
-        best_fitness_ar = np.array(best_fitness)
-        # best_car  = np.max(best_fitness_ar)
-        best_cargen_index = np.argmax(best_fitness_ar)
+    if max(lap_counter_list) >= 3 :
+        if g - last_test_gen >= 20 :
+            print('Testing has started')
+            last_test_gen = g
+            best_fitness_ar = np.array(best_fitness)
+            # best_car  = np.max(best_fitness_ar)
+            best_cargen_index = np.argmax(best_fitness_ar)
 
-        best_car_parameters = gen_parameters_l[best_cargen_index][best_car_index[best_cargen_index]]
+            best_car_parameters = gen_parameters_l[-1][best_car_index[-1]]
 
-                            
-        weights , biases , output_weight , output_bias  = best_car_parameters
-        np.savez('best_car.npz',weights=weights,biases=biases,output_weight=output_weight,output_bias=output_bias)
+                                
+            weights , biases , output_weight , output_bias  = best_car_parameters
+            np.savez('best_car.npz',weights=weights,biases=biases,output_weight=output_weight,output_bias=output_bias)
 
-         
-        starts = random_cords()
-        render= True
-        success_percent =   evaluation(best_car_parameters,20,render) 
+            
+            starts = random_cords()
+            
+            success_percent =   evaluation(best_car_parameters,20,starts,False) 
 
-        if success_percent > 80 :
-               gen_tracker = False
-               np.savez('best_car.npz',weights=weights,biases=biases,output_weight=output_weight,output_bias=output_bias)
-               
-               
-        
+            if success_percent >= 90:
+                gen_tracker = False
+                np.savez('best_car.npz',weights=weights,biases=biases,output_weight=output_weight,output_bias=output_bias)
+                
+                
+            else :
+                   total_generation = min(max(total_generation,g+100),hard_maxx)
 
 
 
@@ -1050,7 +1069,7 @@ while gen_tracker :
 pygame.quit()
 
 
-x = range(1,len(total_generation)+1)
+x = range(1,len(best_fitness)+1)
 
 
 fig, axes = plt.subplots(2,2,figsize=(12, 8))
