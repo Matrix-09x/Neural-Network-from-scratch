@@ -7,7 +7,7 @@ window = pygame.display.set_mode((1280,720))
 car_image = pygame.image.load('car.png')
 scaled_car_image = pygame.transform.scale(car_image,(60,41))
 
-track = pygame.image.load('cutomtrack.png')
+track = pygame.image.load('track3.png')
 track = pygame.transform.scale(track,(1280,720))
 display_tract = pygame.transform.smoothscale(track,(900,506))
 
@@ -34,12 +34,19 @@ def lap_completion(current_car_x ,current_car_y , car_x,car_y,target_Cords_1,tar
                 return False
 
     elif type == 'horizontal' :
+        if direction == 'downward' :
+            if car_y > target_Cords_1  and current_car_y <= target_Cords_1  and current_car_x >= target_cords_1_1 and  current_car_x <= target_Cords_1_2 :
+                return True
 
-        if car_y > target_Cords_1  and current_car_y <= target_Cords_1  and current_car_x >= target_cords_1_1 and  current_car_x <= target_Cords_1_2 :
-            return True
+            else :
+                return False
+        elif direction == 'upward' :
+            if car_y < target_Cords_1  and current_car_y >= target_Cords_1  and current_car_x >= target_cords_1_1 and  current_car_x <= target_Cords_1_2 :
+                return True
 
-        else :
-            return False
+            else :
+                return False
+            
                               
 
 running = True
@@ -52,6 +59,10 @@ while running :
         elif event.type == pygame.KEYDOWN :
             if  event.key == pygame.K_q :
                 running = False  
+    
+
+
+
     
     current_car_x = car_x 
     current_car_y = car_y
@@ -70,18 +81,26 @@ while running :
         car_x += speed* math.sin(math.radians(rotate))
         car_y += speed* math.cos(math.radians(rotate))
         
-    
     x,y = pygame.mouse.get_pos()
-    checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,219,593,701,'vertical','left')
-    checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,181,309,415,'vertical','left')
-    checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,732,71,175,'vertical','right')
-    checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,1062,623,700,'vertical','left')
-    checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,558,612,761,'horizontal','none')
-    lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,593,592,704,'vertical','left')
-    
-    if car_x  > 593  and current_car_x <= 593 and current_car_y >=  592 and current_car_y <= 704 :
-        break 
 
+    # print(f'x : {x}, y : {y}')
+
+
+    # Track - 2
+    # checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,645,439,541,'vertical','right')
+    # checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,398,204,307,'vertical','left')
+    # checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,217,12,156,'horizontal','upward')
+    # checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,1029,9,102,'vertical','right')
+    # checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,293,898,1001,'horizontal','downward')
+    # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,701,588,702,'vertical','left')
+
+    #track -3
+    checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,497,150,263,'horizontal','upward')
+    checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,275,8,123,'vertical','right')
+    checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,975,9,103,'vertical','right')
+    checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,1018,145,236,'vertical','left')
+    checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,530,1116,1249,'horizontal','downward')
+    lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,702,590,701,'vertical','left')
     
     if checkpoint_1 :
         print('Check 1 completed')
@@ -124,6 +143,26 @@ while running :
 5. x : 430 - 535 , y : 499
 6. lap
 x - 417 , y = 523 , 602
+
+
+
+track-2
+startig point lap - x : 493 , y : 521 - 601
+checpoint 1 - x : 454 , y : 416 - 488
+checpoint 2 - x : 280 , y : 251 - 323 
+checpoint 3 - x : 9-110 , y : 260
+checpoint 4 - x : 724 , y : 114 - 179
+checpoint 1 - x : 632-704 , y : 313
+
+track-3
+
+startig point lap - x : 494 , y : 522 - 600
+checpoint 1 - x : 106-185 , y : 457
+checpoint 2 - x : 194 , y : 113-194 
+checpoint 3 - x : 686 , y : 114-180
+checpoint 4 - x : 716 , y : 209-273
+checpoint 1 - x : 785-879 , y : 480
+
 
 
 '''

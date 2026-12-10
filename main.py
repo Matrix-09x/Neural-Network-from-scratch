@@ -12,6 +12,9 @@ import matplotlib.pyplot as plt
 pygame .init()
 
 
+tracks = ['track_1','track_2','track_3','track_4']
+
+
 font  = pygame.font.Font(None,40)
 
 font_render = font.render('NEURAL NETWORK',True,(80,210,230))
@@ -102,9 +105,9 @@ def random_cords() :
      starts = []
 
      while len(starts) < 20 :
-          x = rng.uniform(567,587)
-          y = rng.uniform(619,639)
-          angle = rng.uniform(87,93)
+          x = rng.uniform(562,592)
+          y = rng.uniform(614,644)
+          angle = rng.uniform(83,97)
 
           if road_mask.get_at((int(x), int(y))) == 1 :
                starts.append([x,y,angle])
@@ -347,7 +350,7 @@ def fitness_function(lap_counter,checkpoint_progress ,distance,velocity) :
     norm_checkpoint_prog = checkpoint_progress/5
     norm_distance = min(distance/3000,1)
     norm_velocity = velocity/5
-    score = norm_distance * 0.1 + norm_checkpoint_prog * 2 + norm_lap_counter *20 + 0.2 * norm_velocity * norm_checkpoint_prog                                                                                                                                                       
+    score =  0.95 * ((6*norm_lap_counter + norm_checkpoint_prog)/18) + 0.02 * norm_distance + 0.03 * norm_velocity                                                                                                                                        
     return score
     
 
@@ -380,6 +383,42 @@ def cal_population_diversity(population) :
 
 
 
+hard_maxx = 1000
+
+
+population = population_func(100)
+
+frame_survived = 0
+
+fitness_scores = []
+
+parameters_list = []
+
+
+g = 0
+
+
+acceleration = 0.1
+max_speed = 5 
+friction = 0.99
+max_braking  = 0.2
+max_steering = 3
+
+best_fitness = []
+max_lap_count = []
+avg_fitness = []
+population_diversity_list = []
+best_car_index = []
+
+total_generation = 300
+
+gen_parameters_l = []
+
+gen_tracker = True
+
+last_test_gen = -10000
+
+
 def evaluation(best_car_parameters,run,starts,render) :
      weights , biases , output_weight , output_bias = best_car_parameters
      success = 0
@@ -395,8 +434,8 @@ def evaluation(best_car_parameters,run,starts,render) :
           frame_survived = 0
           checkpoint_progress = 0
           lap_counter = 0
-          
-
+          timer_limit = 600
+        
           while True :
 
                if timer >= timer_limit :
@@ -522,10 +561,10 @@ def evaluation(best_car_parameters,run,starts,render) :
                             rotated_rect.center =  (car_x* 0.703125 , car_y * 0.703125 + 107)
                             window.blit(font_render,(958,30))
                             window.blit(font_2_render,(950 , 75))
-                            window.blit(font_3_render,(910,105))
-                            window.blit(font_7_render,(1190,105))
+                            # window.blit(font_3_render,(910,105))
+                            # window.blit(font_7_render,(1190,105))
                                         
-                            font_4_render = font_4.render(f'Current fitness score : {temp_fitness:.3f}',True,(100,220,140))
+                            # font_4_render = font_4.render(f'Current fitness score : {temp_fitness:.3f}',True,(100,220,140))
                             if fitness_scores == [] :
                                                     font_5_render = font_5.render(f'Best fitness : -----',True,(100,220,140))
                                                     font_6_render = font_6.render(f'Average fitness : -----',True,(100,220,140))
@@ -533,7 +572,7 @@ def evaluation(best_car_parameters,run,starts,render) :
                                                     font_5_render = font_5.render(f'Best fitness : {max(fitness_scores):.3f}',True,(100,220,140))
                                                     font_6_render = font_6.render(f'Average fitness : {sum(fitness_scores)/len(fitness_scores):.3f}',True,(100,220,140))
                                                                                                                             
-                            window.blit(font_4_render,(910,600))
+                            # window.blit(font_4_render,(910,600))
                             window.blit(font_5_render,(1156,600))
                             window.blit(font_6_render,(910,620))
                             for index,i in enumerate(input_cords):
@@ -619,42 +658,17 @@ def evaluation(best_car_parameters,run,starts,render) :
      success_percent  =  success/run  * 100 
 
      return success_percent
-               
-
-hard_maxx = 1000
 
 
-population = population_func(100)
-
-frame_survived = 0
-
-fitness_scores = []
-
-parameters_list = []
 
 
-g = 0
+data = np.load('best_car.npz')
+parameters = (data['weights'],data['biases'],data['output_weight'],data['output_bias'])
+starts = random_cords()
+
+success_percent = evaluation(parameters,20,starts,True)
 
 
-acceleration = 0.1
-max_speed = 5 
-friction = 0.99
-max_braking  = 0.2
-max_steering = 3
-
-best_fitness = []
-max_lap_count = []
-avg_fitness = []
-population_diversity_list = []
-best_car_index = []
-
-total_generation = 300
-
-gen_parameters_l = []
-
-gen_tracker = True
-
-last_test_gen = -10000
 
 while gen_tracker and g < total_generation: 
 
