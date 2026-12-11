@@ -7,7 +7,7 @@ window = pygame.display.set_mode((1280,720))
 car_image = pygame.image.load('car.png')
 scaled_car_image = pygame.transform.scale(car_image,(60,41))
 
-track = pygame.image.load('track3.png')
+track = pygame.image.load('Testing_track.png')
 track = pygame.transform.scale(track,(1280,720))
 display_tract = pygame.transform.smoothscale(track,(900,506))
 
@@ -95,28 +95,29 @@ while running :
     # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,701,588,702,'vertical','left')
 
     #track -3
-    checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,497,150,263,'horizontal','upward')
-    checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,275,8,123,'vertical','right')
-    checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,975,9,103,'vertical','right')
-    checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,1018,145,236,'vertical','left')
-    checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,530,1116,1249,'horizontal','downward')
-    lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,702,590,701,'vertical','left')
+    # checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,497,150,263,'horizontal','upward')
+    # checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,275,8,123,'vertical','right')
+    # checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,975,9,103,'vertical','right')
+    # checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,1018,145,236,'vertical','left')
+    # checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,530,1116,1249,'horizontal','downward')
+    # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,702,590,701,'vertical','left')
     
-    if checkpoint_1 :
-        print('Check 1 completed')
-   
-    if checkpoint_2 :
-        print('Check 2 completed')
-   
-    if checkpoint_3 :
-        print('Check 3 completed')
-   
-    if checkpoint_4 :
-        print('Check 4 completed')
-   
-    if checkpoint_5 :
-        print('Check 5 completed')
-   
+
+    #Track - 4
+    # checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,166,571,661,'vertical','left')
+    # checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,315,179,287,'horizontal','upward')
+    # checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,658,135,217,'vertical','right')
+    # checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,275,1024,1110,'horizontal','downward')
+    # checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,1118,426,516,'vertical','right')
+    # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,640,577,664,'vertical','left')
+    
+
+    #Testing Track
+
+    lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,640,20,120,'vertical','left')
+    
+    
+
     if lap_checker :
         print('lap completed')
 
@@ -152,7 +153,7 @@ checpoint 1 - x : 454 , y : 416 - 488
 checpoint 2 - x : 280 , y : 251 - 323 
 checpoint 3 - x : 9-110 , y : 260
 checpoint 4 - x : 724 , y : 114 - 179
-checpoint 1 - x : 632-704 , y : 313
+checpoint 5 - x : 632-704 , y : 313
 
 track-3
 
@@ -161,8 +162,20 @@ checpoint 1 - x : 106-185 , y : 457
 checpoint 2 - x : 194 , y : 113-194 
 checpoint 3 - x : 686 , y : 114-180
 checpoint 4 - x : 716 , y : 209-273
-checpoint 1 - x : 785-879 , y : 480
+checpoint 5 - x : 785-879 , y : 480
 
+track-4
+
+startig point lap - x : 450 , y : 513 - 574
+checpoint 1 - x : 117 , y : 509-572
+checpoint 2 - x : 126-202 , y : 329 
+checpoint 3 - x : 463 , y : 202-260
+checpoint 4 - x : 720-781 , y : 301
+checpoint 5 - x : 787 , y : 407-470
+
+
+Testing Track
+startig point lap - x : 450 , y : 121 - 192
 
 
 '''
