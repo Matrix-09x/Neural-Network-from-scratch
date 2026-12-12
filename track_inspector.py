@@ -101,7 +101,7 @@ while running :
     # checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,1018,145,236,'vertical','left')
     # checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,530,1116,1249,'horizontal','downward')
     # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,702,590,701,'vertical','left')
-    
+                                                                                                                      
 
     #Track - 4
     # checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,166,571,661,'vertical','left')
@@ -110,7 +110,7 @@ while running :
     # checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,275,1024,1110,'horizontal','downward')
     # checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,1118,426,516,'vertical','right')
     # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,640,577,664,'vertical','left')
-    
+                                                                                                             
 
     #Testing Track
 

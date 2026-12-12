@@ -48,3 +48,6 @@
 # layer2_output = np.dot(layer1_output,weights_2.T) + biases_2
 
 
+temp = [[(0,9),98,'vertical']]
+
+print(temp[0][0][1])
