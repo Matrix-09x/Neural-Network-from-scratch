@@ -7,7 +7,7 @@ window = pygame.display.set_mode((1280,720))
 car_image = pygame.image.load('car.png')
 scaled_car_image = pygame.transform.scale(car_image,(60,41))
 
-track = pygame.image.load('Testing_track.png')
+track = pygame.image.load('Track4.png')
 track = pygame.transform.scale(track,(1280,720))
 display_tract = pygame.transform.smoothscale(track,(900,506))
 
@@ -64,72 +64,72 @@ while running :
 
 
     
-    current_car_x = car_x 
-    current_car_y = car_y
+    # current_car_x = car_x 
+    # current_car_y = car_y
     
 
-    keys = pygame.key.get_pressed()
+    # keys = pygame.key.get_pressed()
 
-    if keys[pygame.K_a] :
-        rotate += 1
-    if keys[pygame.K_d] :
-        rotate -= 1
-    if keys[pygame.K_w] :
-        car_x -= speed* math.sin(math.radians(rotate))
-        car_y -= speed* math.cos(math.radians(rotate))
-    if keys[pygame.K_s] :
-        car_x += speed* math.sin(math.radians(rotate))
+    # if keys[pygame.K_a] :
+    #     rotate += 1
+    # if keys[pygame.K_d] :
+    #     rotate -= 1
+    # if keys[pygame.K_w] :
+    #     car_x -= speed* math.sin(math.radians(rotate))
+    #     car_y -= speed* math.cos(math.radians(rotate))
+    # if keys[pygame.K_s] :
+    #     car_x += speed* math.sin(math.radians(rotate))
         car_y += speed* math.cos(math.radians(rotate))
         
     x,y = pygame.mouse.get_pos()
 
-    # print(f'x : {x}, y : {y}')
+    print(f'x : {x}, y : {y}')
 
 
-    # Track - 2
-    # checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,645,439,541,'vertical','right')
-    # checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,398,204,307,'vertical','left')
-    # checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,217,12,156,'horizontal','upward')
-    # checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,1029,9,102,'vertical','right')
-    # checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,293,898,1001,'horizontal','downward')
-    # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,701,588,702,'vertical','left')
+    # # Track - 2
+    # # checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,645,439,541,'vertical','right')
+    # # checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,398,204,307,'vertical','left')
+    # # checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,217,12,156,'horizontal','upward')
+    # # checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,1029,9,102,'vertical','right')
+    # # checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,293,898,1001,'horizontal','downward')
+    # # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,701,588,702,'vertical','left')
 
-    #track -3
-    # checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,497,150,263,'horizontal','upward')
-    # checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,275,8,123,'vertical','right')
-    # checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,975,9,103,'vertical','right')
-    # checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,1018,145,236,'vertical','left')
-    # checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,530,1116,1249,'horizontal','downward')
-    # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,702,590,701,'vertical','left')
+    # #track -3
+    # # checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,497,150,263,'horizontal','upward')
+    # # checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,275,8,123,'vertical','right')
+    # # checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,975,9,103,'vertical','right')
+    # # checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,1018,145,236,'vertical','left')
+    # # checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,530,1116,1249,'horizontal','downward')
+    # # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,702,590,701,'vertical','left')
                                                                                                                       
 
-    #Track - 4
-    # checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,166,571,661,'vertical','left')
-    # checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,315,179,287,'horizontal','upward')
-    # checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,658,135,217,'vertical','right')
-    # checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,275,1024,1110,'horizontal','downward')
-    # checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,1118,426,516,'vertical','right')
-    # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,640,577,664,'vertical','left')
+    # #Track - 4
+    # # checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,166,571,661,'vertical','left')
+    # # checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,315,179,287,'horizontal','upward')
+    # # checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,658,135,217,'vertical','right')
+    # # checkpoint_4 = lap_completion(current_car_x,current_car_y,car_x,car_y,275,1024,1110,'horizontal','downward')
+    # # checkpoint_5 = lap_completion(current_car_x,current_car_y,car_x,car_y,1118,426,516,'vertical','right')
+    # # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,640,577,664,'vertical','left')
                                                                                                              
 
-    #Testing Track
+    # #Testing Track
 
-    lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,640,20,120,'vertical','left')
+    # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,640,20,120,'vertical','left')
     
     
 
-    if lap_checker :
-        print('lap completed')
+    # if lap_checker :
+    #     print('lap completed')
 
     window.blit(display_tract,(0,107))
-    rotated_image = pygame.transform.rotate(scaled_car_image,rotate)
+    # rotated_image = pygame.transform.rotate(scaled_car_image,rotate)
     
-    rotated_rect = rotated_image.get_rect()
+    # rotated_rect = rotated_image.get_rect()
 
-    rotated_rect.center =  (car_x* 0.703125 , car_y * 0.703125 + 107)
+    # rotated_rect.center =  (car_x* 0.703125 , car_y * 0.703125 + 107)
    
 
-    window.blit(rotated_image ,rotated_rect)
+    # window.blit(rotated_image ,rotated_rect)
 
     pygame.display.flip()
     clock.tick(60)
