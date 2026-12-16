@@ -403,7 +403,7 @@ def cal_population_diversity(population) :
 
 
 
-def training(car_parameters,st_car_x,st_car_y,road_mask) :
+def training(car_parameters) :
 
         track_1_dict = {
                 'car_x' : 577,
@@ -425,6 +425,9 @@ def training(car_parameters,st_car_x,st_car_y,road_mask) :
                 'y_ends' : None,
                 'fitness' : None,
                 'total_speed' : 0,
+                'start_x' : 577,
+                'start_y':629,
+                'road_mask' : road_mask1
         }
 
         track_2_dict = {
@@ -446,7 +449,10 @@ def training(car_parameters,st_car_x,st_car_y,road_mask) :
                 'x_ends' : None,
                 'y_ends' : None,
                 'total_speed' : 0,
-                'fitness' : None
+                'fitness' : None,
+                'start_x' : 668,
+                'start_y':647,
+                'road_mask' : road_mask2
         }
 
         track_3_dict = {
@@ -468,7 +474,10 @@ def training(car_parameters,st_car_x,st_car_y,road_mask) :
                 'x_ends' : None,
                 'y_ends' : None,
                 'total_speed' : 0,
-                'fitness' : None
+                'fitness' : None,
+                'start_x' : 660,
+                'start_y':643,
+                'road_mask' : road_mask3
         }
 
         track_4_dict = {
@@ -490,7 +499,10 @@ def training(car_parameters,st_car_x,st_car_y,road_mask) :
                 'x_ends' : None,
                 'y_ends' : None,
                 'total_speed' : 0,
-                'fitness' : None
+                'fitness' : None,
+                'start_x' : 590,
+                'start_y':619,
+                'road_mask' : road_mask4
         }
 
         tracks = [track_1_dict,track_2_dict,track_3_dict,track_4_dict]
@@ -505,7 +517,8 @@ def training(car_parameters,st_car_x,st_car_y,road_mask) :
         # total_speed = 0
         # car_x = st_car_x
         # car_y = st_car_y
-        # rotate = 90
+        rotate = 90
+
         # frame_survived = 0 
         while any(track.get('finished') == False for track in tracks ) :
             
@@ -515,25 +528,29 @@ def training(car_parameters,st_car_x,st_car_y,road_mask) :
                         checkpoint_l = checkpoint_list[index]
                         if track['timer'] >= timer_limit :
                                 track['avg_velocity'] = track['total_speed'] / track['frame_survived']
-                                track['car_x'] , track['car_y'] = st_car_x,st_car_y
+                                track['car_x'] , track['car_y'] = track['start_x'],track['start_y']
                                 track['rotate'] = 90
+                                track['velocity'] = 0
                                 track['fitness'] = fitness_function(track['lap_counter'],track['checkpoint_progress'],track['total_distance'],track['avg_velocity'])
                                 track['total_distance'] = 0
                                 track['frame_survived'] = 0
                                 track['checkpoint_progress'] = 0
                                 track['finished'] = True
-                                break 
+                                track['total_speed'] = 0
+                                continue
                         
                         if track['lap_counter'] >= 3 :
                                 track['avg_velocity'] = track['total_speed'] / track['frame_survived']
-                                track['car_x'] , track['car_y'] = st_car_x,st_car_y
+                                track['car_x'] , track['car_y'] = track['start_x'],track['start_y']
                                 track['rotate'] = 90
                                 track['fitness'] = fitness_function(track['lap_counter'],track['checkpoint_progress'],track['total_distance'],track['avg_velocity'])
                                 track['total_distance'] = 0
                                 track['frame_survived'] = 0
                                 track['checkpoint_progress'] = 0
+                                track['velocity'] = 0
                                 track['finished'] = True
-                                break 
+                                track['total_speed'] = 0
+                                continue
 
                         track['timer']  += 1
                         
@@ -555,12 +572,12 @@ def training(car_parameters,st_car_x,st_car_y,road_mask) :
                         current_car_x = track['car_x'] 
                         current_car_y = track['car_y']
 
-                        track['car_x'] -=  track['velocity'] * math.sin(math.radians(rotate))
-                        track['car_y'] -= track['velocity'] * math.cos(math.radians(rotate))
+                        track['car_x'] -=  track['velocity'] * math.sin(math.radians(track['rotate']))
+                        track['car_y'] -= track['velocity'] * math.cos(math.radians(track['rotate']))
 
                         if track['car_x']  > checkpoint_l[0][0]  and current_car_x <= checkpoint_l[0][0] and current_car_y >=  checkpoint_list[0][1] and current_car_y <= checkpoint_list[0][2] :
                                 track['avg_velocity'] = track['total_speed'] / track['frame_survived']
-                                track['car_x'] , track['car_y'] = st_car_x,st_car_y
+                                track['car_x'] , track['car_y'] = track['start_x'],track['start_y']
                                 track['rotate'] = 90
                               
                                 track['fitness'] = fitness_function(track['lap_counter'],track['checkpoint_progress'],track['total_distance'],track['avg_velocity'])
@@ -568,7 +585,9 @@ def training(car_parameters,st_car_x,st_car_y,road_mask) :
                                 track['frame_survived'] = 0
                                 track['checkpoint_progress'] = 0
                                 track['finished'] = True
-                                break 
+                                track['total_speed'] = 0
+                                track['velocity'] = 0
+                                continue
 
                         checkpoint_1 = lap_completion(current_car_x,current_car_y,track['car_x'],track['car_y'],checkpoint_l[1][0],checkpoint_l[1][1],checkpoint_l[1][2],checkpoint_l[1][3],checkpoint_l[1][4])
                         checkpoint_2 = lap_completion(current_car_x,current_car_y,track['car_x'],track['car_y'],checkpoint_l[2][0],checkpoint_l[2][1],checkpoint_l[2][2],checkpoint_l[2][3],checkpoint_l[2][4])
@@ -576,8 +595,8 @@ def training(car_parameters,st_car_x,st_car_y,road_mask) :
                         checkpoint_4 = lap_completion(current_car_x,current_car_y,track['car_x'],track['car_y'],checkpoint_l[4][0],checkpoint_l[4][1],checkpoint_l[4][2],checkpoint_l[4][3],checkpoint_l[4][4])
                         checkpoint_5 = lap_completion(current_car_x,current_car_y,track['car_x'],track['car_y'],checkpoint_l[5][0],checkpoint_l[5][1],checkpoint_l[5][2],checkpoint_l[5][3],checkpoint_l[5][4])
                         lap_checker = lap_completion(current_car_x,current_car_y,track['car_x'],track['car_y'],checkpoint_l[0][0],checkpoint_l[0][1],checkpoint_l[0][2],checkpoint_l[0][3],checkpoint_l[0][4])
-                                                                                        
-                                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                                                                                            
+                                                                                                                                                                                                                                                                                                                        
                         if track['checkpoint_progress'] == 0 :
                             if checkpoint_1 :
                                 track['timer'] = 0
@@ -603,9 +622,9 @@ def training(car_parameters,st_car_x,st_car_y,road_mask) :
                                 track['timer'] = 0
                                 track['checkpoint_progress'] += 1 
 
-                        elif checkpoint_progress == 5 :
+                        elif track['checkpoint_progress'] == 5 :
                             if lap_checker :
-                                track['lapcounter'] += 1
+                                track['lap_counter'] += 1
                                 track['checkpoint_progress'] = 0
                                 track['timer'] = 0
 
@@ -614,7 +633,7 @@ def training(car_parameters,st_car_x,st_car_y,road_mask) :
                         distance_travelled = math.sqrt((track['car_x']-current_car_x)**2 + (track['car_y'] - current_car_y)**2)
 
                         track['total_distance'] += distance_travelled
-                        avg_velocity = track['total_speed']/track['frame_survived']
+                        track['avg_velocity'] = track['total_speed']/track['frame_survived']
                         # temp_fitness = fitness_function(lap_counter,checkpoint_progress,total_distance,avg_velocity)
                                                                                                                     
 
@@ -628,7 +647,7 @@ def training(car_parameters,st_car_x,st_car_y,road_mask) :
                         
                         for i in  sensor_angles :
 
-                            distance, x_end , y_end = sensor_length_cal(track['car_x'],track['car_y'],rotate+i,sensor_length,custom_track,road_mask)
+                            distance, x_end , y_end = sensor_length_cal(track['car_x'],track['car_y'],track['rotate']+i,sensor_length,custom_track,track['road_mask'])
 
                             distances.append(distance)                                                                     
                             track['x_ends'].append(x_end)
@@ -674,32 +693,34 @@ def training(car_parameters,st_car_x,st_car_y,road_mask) :
                         
                         steering = output_activated_values[0] - output_activated_values[1]
                         rotation_change = max_steering * steering 
-                        rotate = rotate + rotation_change
+                        track['rotate'] = track['rotate'] + rotation_change
 
                         correct_position = False 
 
                         # if  ((track['car_x']- 640)**2/500**2) + ((track['car_y'] - 360 )**2/300**2) < 1 and ((track['car_x'] - 640)**2/400**2) + ((track['car_y']-  360)**2/200**2) > 1  :
                         if (track['car_x'] > 0 and track['car_x'] < 1280)  and (track['car_y'] > 0 and track['car_y']  < 720)  :
-                            cords = road_mask.get_at((int(track['car_x']),int(track['car_y']))) 
+                            cords = track['road_mask'].get_at((int(track['car_x']),int(track['car_y']))) 
                             if cords == 1 :
 
                                 correct_position = True
                     
                         if not correct_position :
-                                track['avg_velocity'] = track['total_speed'] / frame_survived
-                                track['car_x'] , track['car_y'] = st_car_x,st_car_y
+                                track['avg_velocity'] = track['total_speed'] / track['frame_survived']
+                                track['car_x'] , track['car_y'] = track['start_x'],track['start_y']
                                 track['rotate'] = 90
-                                track['fitness'] = fitness_function(track['lap_counter'],checkpoint_progress,total_distance,avg_velocity)
+                                track['fitness'] = fitness_function(track['lap_counter'],track['checkpoint_progress'],track['total_distance'],track['avg_velocity'])
                                 track['total_distance'] = 0
                                 track['frame_survived'] = 0
                                 track['checkpoint_progress'] = 0
                                 track['finished'] = True
-                                break 
+                                track['total_speed'] = 0
+                                track['velocity'] = 0
+                                continue
                             
 
 
-        return track['fitness'], lap_counter , total_distance,weights, output_weight,track['normalized_inputs'],activated_values,track['output_layer'],x_ends,y_ends
-                                                                                                                                   
+        return track_1_dict, track_2_dict, track_3_dict , track_4_dict
+
 
 
 
@@ -1018,45 +1039,33 @@ while gen_tracker and g < total_generation:
     fitness_scores_4 = []
     gen_parameters_l.append(population)
     combines_fitness_list = []
+    combined_lap_counter = []
 
 
 
     for index,popu in enumerate(population):
-        render = (index == 0  and g % 10 == 0)
-        checkpoint_progress = 0
-        lap_counter = 0
-        velocity = 0 
+
         font_7_render = font_7.render(f'Car {index+1} / {len(population)}',True,(150,180,195))
-
-        checkpoint_1 = checkpoint_list[0]
-        fitness_1, lap_counter_1 , total_distance_1,weights, output_weight,normalized_inputs,activated_values,output_layer,x_ends,y_ends = training(popu,577,629,checkpoint_1,road_mask1)
-        fitness_scores_1.append(fitness_1)                                                                                                                          
-        lap_counter_list_1.append(lap_counter_1)
-        car_distance_list_1.append(total_distance_1)
-        
-        checkpoint_2 = checkpoint_list[1]
-        fitness_2,lap_counter_2,total_distance_2 = training(popu,668,647,checkpoint_2,road_mask2)
-        fitness_scores_2.append(fitness_2)
-        lap_counter_list_2.append(lap_counter_2)
-        car_distance_list_2.append(total_distance_2)
-
-        checkpoint_3 = checkpoint_list[2]
-        fitness_3,lap_counter_3,total_distance_3 = training(popu,660,643,checkpoint_3,road_mask3)
-        fitness_scores_3.append(fitness_3)
-        lap_counter_list_3.append(lap_counter_3)
-        car_distance_list_3.append(total_distance_3)
-
-        checkpoint_4 = checkpoint_list[3]
-        fitness_4,lap_counter_4,total_distance_4 = training(popu,590,619,checkpoint_4,road_mask4)
-        fitness_scores_4.append(fitness_4)
-        lap_counter_list_4.append(lap_counter_4)
-        car_distance_list_4.append(total_distance_4)
-        
-
-        combined_fitness = (fitness_1 + fitness_2 + fitness_3 + fitness_4)/ 4
-
+        render = (index == 0  and g % 10 == 0)
+        track_1 , track_2 , track_3 , track_4 = training(popu)
+        combined_fitness = (track_1['fitness'] + track_2['fitness'] + track_3['fitness'] + track_4['fitness'])/4
         combines_fitness_list.append(combined_fitness)
 
+        lap_counter_list_1.append(track_1['lap_counter'])
+        lap_counter_list_2.append(track_2['lap_counter'])
+        lap_counter_list_3.append(track_3['lap_counter'])
+        lap_counter_list_4.append(track_4['lap_counter'])
+        combined_lap_counter.extend([*lap_counter_list_1,*lap_counter_list_2,*lap_counter_list_3,*lap_counter_list_4])
+        fitness_scores_1.append(track_1['fitness'])
+        fitness_scores_2.append(track_2['fitness'])
+        fitness_scores_3.append(track_3['fitness'])
+        fitness_scores_4.append(track_4['fitness'])
+
+        car_distance_list_1.append(track_1['total_distance'])
+        car_distance_list_2.append(track_2['total_distance'])
+        car_distance_list_3.append(track_3['total_distance'])
+        car_distance_list_4.append(track_4['total_distance'])
+    
 
 
     diversity = cal_population_diversity(population)
@@ -1068,105 +1077,110 @@ while gen_tracker and g < total_generation:
 
     population = new_generation
 
+    if max(combined_lap_counter) >= 3 :
+           if g - last_test_gen >= 20:
+                  print('Testing has started')
+
+
 
     
-    if render :
-                            window.fill('green')
+    # if render :
+    #                         window.fill('green')
                             
-                            window.blit(displat_track,(0,52))
-                            window.blit(displat_track2,(455,52))
-                            window.blit(displat_track3,(0,417))
-                            window.blit(displat_track4,(455,417))
-                            pygame.draw.rect(window,(10,14,28),(900,0,380,720))
+    #                         window.blit(displat_track,(0,52))
+    #                         window.blit(displat_track2,(455,52))
+    #                         window.blit(displat_track3,(0,417))
+    #                         window.blit(displat_track4,(455,417))
+    #                         pygame.draw.rect(window,(10,14,28),(900,0,380,720))
                             
-                            rotated_image = pygame.transform.rotate(scaled_car_image,rotate)
+    #                         rotated_image = pygame.transform.rotate(scaled_car_image,rotate)
                             
-                            rotated_rect = rotated_image.get_rect()
+    #                         rotated_rect = rotated_image.get_rect()
                             
-                            rotated_rect.center =  (car_x* 0.34765625 , car_y * 0.34765625 + 52)
-                            window.blit(font_render,(958,30))
-                            window.blit(font_2_render,(950 , 75))
-                            # window.blit(font_3_render,(910,105))
-                            # window.blit(font_7_render,(1190,105))
+    #                         rotated_rect.center =  (car_x* 0.34765625 , car_y * 0.34765625 + 52)
+    #                         window.blit(font_render,(958,30))
+    #                         window.blit(font_2_render,(950 , 75))
+    #                         # window.blit(font_3_render,(910,105))
+    #                         # window.blit(font_7_render,(1190,105))
                                         
-                            # font_4_render = font_4.render(f'Current fitness score : {temp_fitness:.3f}',True,(100,220,140))
-                            if fitness_scores == [] :
-                                                    font_5_render = font_5.render(f'Best fitness : -----',True,(100,220,140))
-                                                    font_6_render = font_6.render(f'Average fitness : -----',True,(100,220,140))
-                            else :
-                                                    font_5_render = font_5.render(f'Best fitness : {max(fitness_scores):.3f}',True,(100,220,140))
-                                                    font_6_render = font_6.render(f'Average fitness : {sum(fitness_scores)/len(fitness_scores):.3f}',True,(100,220,140))
+    #                         # font_4_render = font_4.render(f'Current fitness score : {temp_fitness:.3f}',True,(100,220,140))
+    #                         if fitness_scores == [] :
+    #                                                 font_5_render = font_5.render(f'Best fitness : -----',True,(100,220,140))
+    #                                                 font_6_render = font_6.render(f'Average fitness : -----',True,(100,220,140))
+    #                         else :
+    #                                                 font_5_render = font_5.render(f'Best fitness : {max(fitness_scores):.3f}',True,(100,220,140))
+    #                                                 font_6_render = font_6.render(f'Average fitness : {sum(fitness_scores)/len(fitness_scores):.3f}',True,(100,220,140))
                                                                                                                             
-                            # window.blit(font_4_render,(910,600))
-                            window.blit(font_5_render,(1156,600))
-                            window.blit(font_6_render,(910,620))
-                            for index,i in enumerate(input_cords):
-                                    for index_2, h in enumerate(hidden_cords) :
-                                                        weightss = weights[index_2][index]
-                                                        weightss_mag= abs(weights[index_2][index])
-                                                        brightness = min(int(weightss_mag*255),255)
+    #                         # window.blit(font_4_render,(910,600))
+    #                         window.blit(font_5_render,(1156,600))
+    #                         window.blit(font_6_render,(910,620))
+    #                         for index,i in enumerate(input_cords):
+    #                                 for index_2, h in enumerate(hidden_cords) :
+    #                                                     weightss = weights[index_2][index]
+    #                                                     weightss_mag= abs(weights[index_2][index])
+    #                                                     brightness = min(int(weightss_mag*255),255)
                                                         
-                                                        if weightss > 0 :
-                                                            pygame.draw.line(window,(0,brightness,brightness),i,h,1)
-                                                        elif weightss < 0 :
-                                                            pygame.draw.line(window,(int(brightness * 0.7),0,brightness),i,h,1)
-                                                        else :
-                                                            pygame.draw.line(window,(65,75,95),i,h,1)
+    #                                                     if weightss > 0 :
+    #                                                         pygame.draw.line(window,(0,brightness,brightness),i,h,1)
+    #                                                     elif weightss < 0 :
+    #                                                         pygame.draw.line(window,(int(brightness * 0.7),0,brightness),i,h,1)
+    #                                                     else :
+    #                                                         pygame.draw.line(window,(65,75,95),i,h,1)
                             
                                                                                                                   
-                            for index,h in enumerate(hidden_cords) :
-                                                    for index_2,o in enumerate(output_cords) :
-                                                        out_weights = output_weight[index_2][index]
-                                                        out_weightss_mag = abs(output_weight[index_2][index])
-                                                        brightness = min(int(out_weightss_mag*255),255)
+    #                         for index,h in enumerate(hidden_cords) :
+    #                                                 for index_2,o in enumerate(output_cords) :
+    #                                                     out_weights = output_weight[index_2][index]
+    #                                                     out_weightss_mag = abs(output_weight[index_2][index])
+    #                                                     brightness = min(int(out_weightss_mag*255),255)
                             
-                                                        if out_weights > 0 :
-                                                            pygame.draw.line(window,(0,brightness,brightness),h,o,1)
+    #                                                     if out_weights > 0 :
+    #                                                         pygame.draw.line(window,(0,brightness,brightness),h,o,1)
                             
-                                                        elif out_weights < 0 :
-                                                            pygame.draw.line(window,(int(brightness * 0.7),0,brightness),h,o,1)
+    #                                                     elif out_weights < 0 :
+    #                                                         pygame.draw.line(window,(int(brightness * 0.7),0,brightness),h,o,1)
                             
-                                                        else :
-                                                            pygame.draw.line(window,(65,75,95),h,o,1)
+    #                                                     else :
+    #                                                         pygame.draw.line(window,(65,75,95),h,o,1)
                                             
                                                                                                        
-                            for i,n in zip(input_cords,normalized_inputs) :
-                                                    brightness = int(n * 255)
-                                                    pygame.draw.circle(window,(0,110,145),i,19)
-                                                    pygame.draw.circle(window,(0,200,230),i,14,width=2)
-                                                    pygame.draw.circle(window,(int(brightness * 0.08),int(brightness*0.39),brightness),i,12)
+    #                         for i,n in zip(input_cords,normalized_inputs) :
+    #                                                 brightness = int(n * 255)
+    #                                                 pygame.draw.circle(window,(0,110,145),i,19)
+    #                                                 pygame.draw.circle(window,(0,200,230),i,14,width=2)
+    #                                                 pygame.draw.circle(window,(int(brightness * 0.08),int(brightness*0.39),brightness),i,12)
                             
-                            for i,a in zip(hidden_cords,activated_values) :
-                                                    acti = min(a,1)
-                                                    brightness = int(acti * 255)
-                                                    pygame.draw.circle(window,(145,45,210),i,19)
-                                                    pygame.draw.circle(window,(190,70,255),i,15,width=3)
-                                                    pygame.draw.circle(window,(brightness,0,brightness),i,12)
+    #                         for i,a in zip(hidden_cords,activated_values) :
+    #                                                 acti = min(a,1)
+    #                                                 brightness = int(acti * 255)
+    #                                                 pygame.draw.circle(window,(145,45,210),i,19)
+    #                                                 pygame.draw.circle(window,(190,70,255),i,15,width=3)
+    #                                                 pygame.draw.circle(window,(brightness,0,brightness),i,12)
                             
-                            selected = np.argmax(output_layer)
-                            for index,i in enumerate(output_cords) :
-                                                    pygame.draw.circle(window,(0,100,45),i,19)
-                                                    pygame.draw.circle(window,(0,200,100),i,14,width=2)
-                                                    if index == selected :
-                                                        pygame.draw.circle(window,(0,255,0),i,12)
-                                                    else :
-                                                        pygame.draw.circle(window,(0,80,0),i,12)
+    #                         selected = np.argmax(output_layer)
+    #                         for index,i in enumerate(output_cords) :
+    #                                                 pygame.draw.circle(window,(0,100,45),i,19)
+    #                                                 pygame.draw.circle(window,(0,200,100),i,14,width=2)
+    #                                                 if index == selected :
+    #                                                     pygame.draw.circle(window,(0,255,0),i,12)
+    #                                                 else :
+    #                                                     pygame.draw.circle(window,(0,80,0),i,12)
                                                     
                                             
                                             
                                     
                             
                             
-                            for x_e,y_e in zip(x_ends,y_ends) :
+    #                         for x_e,y_e in zip(x_ends,y_ends) :
                             
-                                                    pygame.draw.line(window,'yellow',[car_x * 0.34765625,car_y*0.34765625 + 52],[x_e*0.34765625,y_e*0.34765625 + 52],width=1)
+    #                                                 pygame.draw.line(window,'yellow',[car_x * 0.34765625,car_y*0.34765625 + 52],[x_e*0.34765625,y_e*0.34765625 + 52],width=1)
                                                 
 
                             
-                            window.blit(rotated_image ,rotated_rect)
+    #                         window.blit(rotated_image ,rotated_rect)
                                                 
-                            pygame.display.flip()
-                            clock.tick(60)
+    #                         pygame.display.flip()
+    #                         clock.tick(60)
 
     
 
