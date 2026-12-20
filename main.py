@@ -32,7 +32,7 @@ clock = pygame.time.Clock()
 
 
 car_image = pygame.image.load('car.png')
-scaled_car_image = pygame.transform.scale(car_image,(60,41))
+scaled_car_image = pygame.transform.scale(car_image,(35,24))
 
 custom_track = pygame.image.load('cutomtrack.png')
 custom_track = pygame.transform.scale(custom_track,(1280,720))
@@ -525,23 +525,22 @@ def training(car_parameters,checkpoint_list,render) :
         # frame_survived = 0 
 
         offset_index = [(0,52),(455,52),(0,417),(455,417)]
+        input_cords_1  = [(925, y) for y in range(115, 241, 18)]
+        hidden_cords_1 = [(1080, y) for y in range(115, 241, 18)]
+        output_cords_1 = [(1235, y) for y in [139, 163, 187, 211]]
 
-        input_cords_1 = [(925,y) for y in range(85,156,10)]
-        hidden_cords_1 = [(1060,y) for y in range(85,156,10)]
-        output_cords_1 = [(1205,y) for y in [102,113,124,135]]
+        input_cords_2  = [(925, y) for y in range(275, 401, 18)]
+        hidden_cords_2 = [(1080, y) for y in range(275, 401, 18)]
+        output_cords_2 = [(1235, y) for y in [299, 323, 347, 371]]
 
-        input_cords_2 = [(925,y) for y  in range(240,311,10)]
-        hidden_cords_2 = [(1060,y) for y in range(240,311,10)]
-        output_cords_2 = [(1205,y) for y in [257,268,279,290]]
+        input_cords_3  = [(925, y) for y in range(435, 561, 18)]
+        hidden_cords_3 = [(1080, y) for y in range(435, 561, 18)]
+        output_cords_3 = [(1235, y) for y in [459, 483, 507, 531]]
 
-        input_cords_3 = [(925,y) for y in range(395,466,10)]
-        hidden_cords_3 = [(1060,y) for y in range(395,466,10)]
-        output_cords_3 = [(1205,y) for y in [412,423,434,445]]
-
-        input_cords_4 = [(925,y) for y in range(550,621,10)]
-        hidden_cords_4 = [(1060,y) for y in range(550,621,10)]
-        output_cords_4 = [(1205,y) for y in [567,578,589,600]]
-        
+        input_cords_4  = [(925, y) for y in range(595, 721, 18)]
+        hidden_cords_4 = [(1080, y) for y in range(595, 721, 18)]
+        output_cords_4 = [(1235, y) for y in [619, 643, 667, 691]]
+                
         network_cords = [(input_cords_1,hidden_cords_1,output_cords_1),
                          (input_cords_2,hidden_cords_2,output_cords_2),
                          (input_cords_3,hidden_cords_3,output_cords_3),
@@ -759,21 +758,74 @@ def training(car_parameters,checkpoint_list,render) :
                             pygame.draw.rect(window,(10,14,28),(900,0,380,720))
 
 
-                            for index,track in enumerate(tracks) :
+                            for track_index,track in enumerate(tracks) :
                                  
                                 rotated_image = pygame.transform.rotate(scaled_car_image,track['rotate'])
                                 
                                 rotated_rect = rotated_image.get_rect()
                                 
-                                rotated_rect.center =  (track['car_x']* 0.34765625 + offset_index[index][0], track['car_y'] * 0.34765625 + offset_index[index][1])
+                                rotated_rect.center =  (track['car_x']* 0.34765625 + offset_index[track_index][0], track['car_y'] * 0.34765625 + offset_index[track_index][1])
                                 window.blit(rotated_image,rotated_rect)
                                 for x_e,y_e in zip(track['x_ends'],track['y_ends']) :
                                 
-                                                        pygame.draw.line(window,'yellow',[track['car_x'] * 0.34765625+ offset_index[index][0],track['car_y']*0.34765625 + offset_index[index][1]],[x_e*0.34765625 + offset_index[index][0],y_e*0.34765625 + offset_index[index][1]],width=1)
+                                                        pygame.draw.line(window,'yellow',[track['car_x'] * 0.34765625+ offset_index[track_index][0],track['car_y']*0.34765625 + offset_index[track_index][1]],[x_e*0.34765625 + offset_index[track_index][0],y_e*0.34765625 + offset_index[track_index][1]],width=1)
                                                     
+                                for index,i in enumerate(network_cords[track_index][0]):
+                                
+                                        for index_2, h in enumerate(network_cords[track_index][1]) :
+                                                            weightss = weights[index_2][index]
+                                                            weightss_mag= abs(weights[index_2][index])
+                                                            brightness = min(int(weightss_mag*255),255)
+                                                            # print(brightness)
+                                                            
+                                                            if weightss > 0 :
+                                                                pygame.draw.line(window,(0,int(brightness),int(brightness)),i,h,1)
+                                                            elif weightss < 0 :
+                                                                pygame.draw.line(window,(int(brightness * 0.7),0,int(brightness)),i,h,1)
+                                                            else :
+                                                                pygame.draw.line(window,(65,75,95),i,h,1)
+                                for index,h in enumerate(network_cords[track_index][1]) :
+                                                        for index_2,o in enumerate(network_cords[track_index][2]) :
+                                                            out_weights = output_weight[index_2][index]
+                                                            out_weightss_mag = abs(output_weight[index_2][index])
+                                                            brightness = min(int(out_weightss_mag*255),255)
+                                
+                                                            if out_weights > 0 :
+                                                                pygame.draw.line(window,(0,int(brightness),int(brightness)),h,o,1)
+                                
+                                                            elif out_weights < 0 :
+                                                                pygame.draw.line(window,(int(brightness * 0.7),0,int(brightness)),h,o,1)
+                                
+                                                            else :
+                                                                pygame.draw.line(window,(65,75,95),h,o,1)
+                                for i,n in zip(network_cords[track_index][0],track['normalized_inputs']) :
+                                                        brightness = max(0,min(int(n*255),255))
+                                                        pygame.draw.circle(window,(0,110,145),i,7)
+                                                        pygame.draw.circle(window,(0,200,230),i,5,width=2)
+                                                        pygame.draw.circle(window,(int(brightness * 0.08),int(brightness*0.39),int(brightness)),i,3)
+                                
+                                for i,a in zip(network_cords[track_index][1],track['activated_values']) :
+                                                        acti = min(a,1)
+                                                        brightness = int(acti * 255)
+                                                        pygame.draw.circle(window,(145,45,210),i,7)
+                                                        pygame.draw.circle(window,(190,70,255),i,5,width=3)
+                                                        pygame.draw.circle(window,(int(brightness),0,int(brightness)),i,3)
+                                
+                                selected = np.argmax(track['output_layer'])
+                                for index,i in enumerate(network_cords[track_index][2]) :
+                                                        pygame.draw.circle(window,(0,100,45),i,7)
+                                                        pygame.draw.circle(window,(0,200,100),i,5,width=2)
+                                                        if index == selected :
+                                                            pygame.draw.circle(window,(0,255,0),i,3)
+                                                        else :
+                                                            pygame.draw.circle(window,(0,80,0),i,3)
+                                                        
+                                
                             window.blit(font_render,(958,30))
                             window.blit(font_2_render,(950 , 75))
 
+                            pygame.display.flip()
+                            clock.tick(60)
 
 
 
@@ -792,58 +844,9 @@ def training(car_parameters,checkpoint_list,render) :
                             # # window.blit(font_4_render,(910,600))
                             # window.blit(font_5_render,(1156,600))
                             # window.blit(font_6_render,(910,620))
-                            # for index,i in enumerate(input_cords):
-                            #         for index_2, h in enumerate(hidden_cords) :
-                            #                             weightss = weights[index_2][index]
-                            #                             weightss_mag= abs(weights[index_2][index])
-                            #                             brightness = min(int(weightss_mag*255),255)
-                                                        
-                            #                             if weightss > 0 :
-                            #                                 pygame.draw.line(window,(0,brightness,brightness),i,h,1)
-                            #                             elif weightss < 0 :
-                            #                                 pygame.draw.line(window,(int(brightness * 0.7),0,brightness),i,h,1)
-                            #                             else :
-                            #                                 pygame.draw.line(window,(65,75,95),i,h,1)
-                            
                                                                                                                   
-                            # for index,h in enumerate(hidden_cords) :
-                            #                         for index_2,o in enumerate(output_cords) :
-                            #                             out_weights = output_weight[index_2][index]
-                            #                             out_weightss_mag = abs(output_weight[index_2][index])
-                            #                             brightness = min(int(out_weightss_mag*255),255)
-                            
-                            #                             if out_weights > 0 :
-                            #                                 pygame.draw.line(window,(0,brightness,brightness),h,o,1)
-                            
-                            #                             elif out_weights < 0 :
-                            #                                 pygame.draw.line(window,(int(brightness * 0.7),0,brightness),h,o,1)
-                            
-                            #                             else :
-                            #                                 pygame.draw.line(window,(65,75,95),h,o,1)
                                             
                                                                                                        
-                            # for i,n in zip(input_cords,track['normalized_inputs) :
-                            #                         brightness = int(n * 255)
-                            #                         pygame.draw.circle(window,(0,110,145),i,19)
-                            #                         pygame.draw.circle(window,(0,200,230),i,14,width=2)
-                            #                         pygame.draw.circle(window,(int(brightness * 0.08),int(brightness*0.39),brightness),i,12)
-                            
-                            # for i,a in zip(hidden_cords,activated_values) :
-                            #                         acti = min(a,1)
-                            #                         brightness = int(acti * 255)
-                            #                         pygame.draw.circle(window,(145,45,210),i,19)
-                            #                         pygame.draw.circle(window,(190,70,255),i,15,width=3)
-                            #                         pygame.draw.circle(window,(brightness,0,brightness),i,12)
-                            
-                            # selected = np.argmax(output_layer)
-                            # for index,i in enumerate(output_cords) :
-                            #                         pygame.draw.circle(window,(0,100,45),i,19)
-                            #                         pygame.draw.circle(window,(0,200,100),i,14,width=2)
-                            #                         if index == selected :
-                            #                             pygame.draw.circle(window,(0,255,0),i,12)
-                            #                         else :
-                            #                             pygame.draw.circle(window,(0,80,0),i,12)
-                                                    
                                             
                                             
                                     
@@ -859,7 +862,7 @@ def training(car_parameters,checkpoint_list,render) :
                
             
 
-        # return track_1_dict, track_2_dict, track_3_dict , track_4_dict
+        return track_1_dict, track_2_dict, track_3_dict , track_4_dict
 
 
 
@@ -1308,9 +1311,9 @@ while gen_tracker and g < total_generation:
 
                   starts = random_cords()
 
-                  success_per = evaluation(best_car_parameters,20,starts,False)
+                  success_per = evaluation(best_car_parameters,20,starts,False,checkpoint_list)
 
-                  if success_per >= 90 :
+                  if success_per  :
                          gen_tracker = False
                          np.savez('best_car.npz',weights=weights,biases=biases,output_weight=output_weight,output_bias=output_bias)
 
