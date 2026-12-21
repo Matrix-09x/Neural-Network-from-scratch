@@ -86,7 +86,7 @@ while running :
     print(f'x : {x}, y : {y}')
 
 
-    # # Track - 2
+    # # Track - 2                                                                                                       
     # # checkpoint_1 = lap_completion(current_car_x,current_car_y,car_x,car_y,645,439,541,'vertical','right')
     # # checkpoint_2 = lap_completion(current_car_x,current_car_y,car_x,car_y,398,204,307,'vertical','left')
     # # checkpoint_3 = lap_completion(current_car_x,current_car_y,car_x,car_y,217,12,156,'horizontal','upward')
