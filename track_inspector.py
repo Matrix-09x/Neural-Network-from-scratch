@@ -7,7 +7,7 @@ window = pygame.display.set_mode((1280,720))
 car_image = pygame.image.load('car.png')
 scaled_car_image = pygame.transform.scale(car_image,(60,41))
 
-track = pygame.image.load('Track4.png')
+track = pygame.image.load('Testing_track.png')
 track = pygame.transform.scale(track,(1280,720))
 display_tract = pygame.transform.smoothscale(track,(900,506))
 
@@ -114,7 +114,7 @@ while running :
 
     # #Testing Track
 
-    # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,640,20,120,'vertical','left')
+    # lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,642,20,120,'vertical','left')
     
     
 
