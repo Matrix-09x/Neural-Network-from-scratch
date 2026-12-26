@@ -108,73 +108,6 @@ sensor_angles = [0,-90,-60,-30,30,60,90]
 
 
 
-def landing_page() :
-    nn_img = pygame.image.load('nn.png')
-    nn_img = pygame.transform.scale(nn_img,(32,32))
-    fonts = pygame.font.SysFont('segoeui',30,bold=True)
-    fonts_2 = pygame.font.SysFont('segoeui',13)
-    fonts_3 = pygame.font.SysFont('segoeui',40,bold=True)
-    fonts_4 = pygame.font.SysFont('segoeui',19)
-    fonts_5 = pygame.font.SysFont('segoeui',33)
-    fonts_6 = pygame.font.SysFont('segoeui',14)
-    fonts_7 = pygame.font.SysFont('segoeui',20,bold=True)
-    fonts_8 = pygame.font.SysFont('segoeui',14)
-    fonts_9 = pygame.font.SysFont('segoeui',33)
-    fonts_10 = pygame.font.SysFont('segoeui',14)
-    fonts_11 = pygame.font.SysFont('segoeui',14)
-    fonts_12 = pygame.font.SysFont('segoeui',20,bold=True)
-    
-    
-    font_surf = fonts.render('NEURODRIVE',True,(241,245,242))
-    font_surf2 = fonts_2.render('DESKTOP EDITION',True,(170,184,175))
-    font_surf3 = fonts_3.render('Teach AI to Drive',True,(241,245,242))
-    font_surf4 = fonts_4.render('Build,evolve and evaluate neural networks working on Evoulutionary Learning ',True,(170,184,175))
-    font_surf5 = fonts_5.render('Train AI',True,(241,245,242))
-    font_surf6 = fonts_6.render('Evolve a neural network using genetic algorithms .',True,(170,184,175))
-    font_surf7 = fonts_7.render('START TRAINING -->',True,(112,214,160))
-    font_surf8 = fonts_8.render('Grab your popcorn and watch a neural network learn to drive',True,(170,184,175))
-    font_surf9 = fonts_9.render('Test AI',True,(241,245,242))
-    font_surf10 = fonts_10.render('Test your trained neural network across six racing tracks.',True,(170,184,175))
-    font_surf11 = fonts_11.render("Dont have time to train your own model? Try our pretrained AI instead!",True,(170,184,175))
-    font_surf12 = fonts_12.render('START TESTING -->',True,(112,214,160))
-    # font_surf
-    
-    rect = pygame.Rect(70,340,560,230)
-    rect2 = pygame.Rect(800,340,560,230)
-    
-    running = True
-    while running :
-         for event in pygame.event.get() :
-                   if event.type == pygame.QUIT:
-                     running = False     
-         window.fill((17,23,19))
-         window.blit(font_surf,(20,45))
-         window.blit(font_surf2,(1300,40))
-         window.blit(font_surf3,(20,110))
-         window.blit(font_surf4,(25,180))
-         pygame.draw.rect(window,(27,41,33),rect,border_radius=14)
-         pygame.draw.rect(window,(48,65,55),rect,width=1,border_radius=14)
-         pygame.draw.rect(window,(27,41,33),rect2,border_radius=14)
-         pygame.draw.rect(window,(48,65,55),rect2,width=1,border_radius=14)
-         window.blit(font_surf5,(80,394))
-         window.blit(font_surf6,(84,450))
-         window.blit(font_surf7,(84,535))
-         window.blit(font_surf8,(84,465))
-         window.blit(nn_img,(80,347))
-         window.blit(nn_img,(810,347))
-         window.blit(font_surf9,(810,394))
-         window.blit(font_surf10,(814,450))
-         window.blit(font_surf11,(815,465))
-         window.blit(font_surf12,(814,535))
-
-         pygame.draw.line(window,(48,65,55),(94,510),(606,510),1)
-         pygame.draw.line(window,(48,65,55),(834,510),(1346,510),1)
-
-         pygame.display.flip()
-landing_page()
-         
-
-
 
 
 def sensor_length_cal(car_x,car_y,rotate,sensorlength,surface,road_mask) :
@@ -692,7 +625,8 @@ def training(car_parameters,checkpoint_list,render) :
 
                         for event in pygame.event.get() :
                             if event.type == pygame.QUIT :
-                                running = False
+                                pygame.quit()
+                                raise SystemExit
 
 
                             
@@ -1014,6 +948,12 @@ def testing(parameters) :
                        
                        ]
       while True :
+
+
+            for event in pygame.event.get() :
+                if event.type == pygame.QUIT:
+                        pygame.quit()
+                        raise SystemExit
             timer += 1
 
             frame_survived += 1
@@ -1364,6 +1304,10 @@ def evaluation(best_car_parameters,run,starts,render,checkpoint_list) :
                          ]
                 while any(track.get('finished') == False for track in tracks ) :
 
+
+                    if event.type == pygame.QUIT:
+                            pygame.quit()
+                            raise SystemExit
                                 
                     for index,track in enumerate(tracks) :
 
@@ -1625,6 +1569,135 @@ def evaluation(best_car_parameters,run,starts,render,checkpoint_list) :
 
 
 
+      
+
+def train_ai() :
+
+
+        hard_maxx = 1000
+
+
+        population = population_func(100)
+
+        frame_survived = 0
+
+        fitness_scores = []
+
+        parameters_list = []
+
+
+                                                                                                                                                                                                                            
+        checkpoint_list = [[[593,592,704,'vertical','left'],[219,593,701,'vertical','left'],[181,309,415,'vertical','left'],[732,71,175,'vertical','right'],[1062,623,700,'vertical','left'],[558,612,761,'horizontal','downward']],
+                            [[701,588,702,'vertical','left'],[645,439,541,'vertical','right'],[398,204,307,'vertical','left'],[217,12,156,'horizontal','upward'],[1029,9,102,'vertical','right'],[293,898,1001,'horizontal','downward']],
+                            [[702,590,701,'vertical','left'],[497,150,263,'horizontal','upward'],[275,8,123,'vertical','right'],[975,9,103,'vertical','right'],[1018,145,236,'vertical','left'],[530,1116,1249,'horizontal','downward']],
+                            [[640,577,664,'vertical','left'],[166,571,661,'vertical','left'],[315,179,287,'horizontal','upward'],[658,135,217,'vertical','right'],[275,1024,1110,'horizontal','downward'],[1118,426,516,'vertical','right']]
+                        ]
+        g = 0
+
+
+        acceleration = 0.1
+        max_speed = 5 
+        friction = 0.99
+        max_braking  = 0.2
+        max_steering = 3
+
+        best_fitness = []
+        max_lap_count = []
+        avg_fitness = []
+        population_diversity_list = []
+        best_car_index = []
+
+        total_generation = 300
+
+        gen_parameters_l = []
+
+        gen_tracker = True
+
+        last_test_gen = -10000
+        while gen_tracker and g < total_generation: 
+
+            g += 1 
+            font_3_render = font_3.render(f'Generation {g}',True,(150,180,195))
+            print(f'generation no : {g}')
+            car_distance_list_1 = []
+            lap_counter_list_1 = []
+            fitness_scores_1 = []
+            car_distance_list_2 = []
+            lap_counter_list_2 = []
+            fitness_scores_2 = []
+            car_distance_list_3 = []
+            lap_counter_list_3 = []
+            fitness_scores_3 = []
+            car_distance_list_4 = []
+            lap_counter_list_4 = []
+            fitness_scores_4 = []
+            gen_parameters_l.append(population)
+            combines_fitness_list = []
+            combined_lap_counter = []
+
+            qualified = []
+            for index,popu in enumerate(population):
+
+                font_7_render = font_7.render(f'Car {index+1} / {len(population)}',True,(150,180,195))
+                render = True
+                track_1 , track_2 , track_3 , track_4 = training(popu,checkpoint_list,render)
+                combined_fitness = (track_1['fitness'] + track_2['fitness'] + track_3['fitness'] + track_4['fitness'])/4
+                combines_fitness_list.append(combined_fitness)
+                if all([track_1['lap_counter'] >= 1 , track_2['lap_counter'] >= 1 , track_3['lap_counter'] >= 1 , track_4['lap_counter'] >= 1 ]) :
+                    qualified.append(index)
+                lap_counter_list_1.append(track_1['lap_counter'])
+                lap_counter_list_2.append(track_2['lap_counter'])
+                lap_counter_list_3.append(track_3['lap_counter'])
+                lap_counter_list_4.append(track_4['lap_counter'])
+
+                combined_lap_counter.extend([track_1['lap_counter'],track_2['lap_counter'],track_3['lap_counter'],track_4['lap_counter']])
+                fitness_scores_1.append(track_1['fitness'])
+                fitness_scores_2.append(track_2['fitness'])
+                fitness_scores_3.append(track_3['fitness'])
+                fitness_scores_4.append(track_4['fitness'])
+
+                car_distance_list_1.append(track_1['total_distance'])
+                car_distance_list_2.append(track_2['total_distance'])
+                car_distance_list_3.append(track_3['total_distance'])
+                car_distance_list_4.append(track_4['total_distance'])
+            
+
+
+            diversity = cal_population_diversity(population)
+            selected_candidate = selection(combines_fitness_list,100)
+            new_generation = cross0ver(selected_candidate,population)
+
+            com_fit_ar = np.array(combines_fitness_list)
+            best_car_index.append(np.argmax(com_fit_ar))
+            best_fitness.append(max(combines_fitness_list))
+
+            population = new_generation
+            if qualified :
+                if g - last_test_gen >= 20:
+                        print('Testing has started')
+                        last_test_gen = g 
+                        com_best_ar = np.array(best_fitness)
+                        best_cargen_index = np.argmax(com_best_ar)
+
+                        best_car_parameters = gen_parameters_l[-1][qualified[-1]]
+                        weights , biases , output_weight , output_bias  = best_car_parameters
+                        np.savez('best_car.npz',weights=weights,biases=biases,output_weight=output_weight,output_bias=output_bias)
+
+                        starts = random_cords()
+
+                        success_per = evaluation(best_car_parameters,20,starts,True,checkpoint_list)
+
+                        if success_per  :
+                                gen_tracker = False
+                                np.savez('best_car.npz',weights=weights,biases=biases,output_weight=output_weight,output_bias=output_bias)
+                                
+                        else :
+                                total_generation = min(max(total_generation,g+100),hard_maxx)
+                            
+
+
+
+
 
 # data = np.load('best_car.npz')
 # parameters = (data['weights'],data['biases'],data['output_weight'],data['output_bias'])
@@ -1632,133 +1705,114 @@ def evaluation(best_car_parameters,run,starts,render,checkpoint_list) :
 # testing(parameters)
 
 
-
-hard_maxx = 1000
-
-
-population = population_func(100)
-
-frame_survived = 0
-
-fitness_scores = []
-
-parameters_list = []
-
-
-g = 0
-
-
-acceleration = 0.1
-max_speed = 5 
-friction = 0.99
-max_braking  = 0.2
-max_steering = 3
-
-best_fitness = []
-max_lap_count = []
-avg_fitness = []
-population_diversity_list = []
-best_car_index = []
-
-total_generation = 300
-
-gen_parameters_l = []
-
-gen_tracker = True
-
-last_test_gen = -10000
                                                                                                        
-
-                                                                                                                                                                                                                      
-checkpoint_list = [[[593,592,704,'vertical','left'],[219,593,701,'vertical','left'],[181,309,415,'vertical','left'],[732,71,175,'vertical','right'],[1062,623,700,'vertical','left'],[558,612,761,'horizontal','downward']],
-                    [[701,588,702,'vertical','left'],[645,439,541,'vertical','right'],[398,204,307,'vertical','left'],[217,12,156,'horizontal','upward'],[1029,9,102,'vertical','right'],[293,898,1001,'horizontal','downward']],
-                    [[702,590,701,'vertical','left'],[497,150,263,'horizontal','upward'],[275,8,123,'vertical','right'],[975,9,103,'vertical','right'],[1018,145,236,'vertical','left'],[530,1116,1249,'horizontal','downward']],
-                    [[640,577,664,'vertical','left'],[166,571,661,'vertical','left'],[315,179,287,'horizontal','upward'],[658,135,217,'vertical','right'],[275,1024,1110,'horizontal','downward'],[1118,426,516,'vertical','right']]
-                   ]
-
-
-
-
-# while gen_tracker and g < total_generation: 
-
-#     g += 1 
-#     font_3_render = font_3.render(f'Generation {g}',True,(150,180,195))
-#     print(f'generation no : {g}')
-#     car_distance_list_1 = []
-#     lap_counter_list_1 = []
-#     fitness_scores_1 = []
-#     car_distance_list_2 = []
-#     lap_counter_list_2 = []
-#     fitness_scores_2 = []
-#     car_distance_list_3 = []
-#     lap_counter_list_3 = []
-#     fitness_scores_3 = []
-#     car_distance_list_4 = []
-#     lap_counter_list_4 = []
-#     fitness_scores_4 = []
-#     gen_parameters_l.append(population)
-#     combines_fitness_list = []
-#     combined_lap_counter = []
-
-#     qualified = []
-#     for index,popu in enumerate(population):
-
-#         font_7_render = font_7.render(f'Car {index+1} / {len(population)}',True,(150,180,195))
-#         render = (index == 0  and g % 10 == 0)
-#         track_1 , track_2 , track_3 , track_4 = training(popu,checkpoint_list,render)
-#         combined_fitness = (track_1['fitness'] + track_2['fitness'] + track_3['fitness'] + track_4['fitness'])/4
-#         combines_fitness_list.append(combined_fitness)
-#         if all([track_1['lap_counter'] >= 1 , track_2['lap_counter'] >= 1 , track_3['lap_counter'] >= 1 , track_4['lap_counter'] >= 1 ]) :
-#              qualified.append(index)
-#         lap_counter_list_1.append(track_1['lap_counter'])
-#         lap_counter_list_2.append(track_2['lap_counter'])
-#         lap_counter_list_3.append(track_3['lap_counter'])
-#         lap_counter_list_4.append(track_4['lap_counter'])
-
-#         combined_lap_counter.extend([track_1['lap_counter'],track_2['lap_counter'],track_3['lap_counter'],track_4['lap_counter']])
-#         fitness_scores_1.append(track_1['fitness'])
-#         fitness_scores_2.append(track_2['fitness'])
-#         fitness_scores_3.append(track_3['fitness'])
-#         fitness_scores_4.append(track_4['fitness'])
-
-#         car_distance_list_1.append(track_1['total_distance'])
-#         car_distance_list_2.append(track_2['total_distance'])
-#         car_distance_list_3.append(track_3['total_distance'])
-#         car_distance_list_4.append(track_4['total_distance'])
+def landing_page() :
+    nn_img = pygame.image.load('nn.png')
+    nn_img = pygame.transform.scale(nn_img,(32,32))
+    fonts = pygame.font.SysFont('segoeui',30,bold=True)
+    fonts_2 = pygame.font.SysFont('segoeui',13)
+    fonts_3 = pygame.font.SysFont('segoeui',40,bold=True)
+    fonts_4 = pygame.font.SysFont('segoeui',19)
+    fonts_5 = pygame.font.SysFont('segoeui',33)
+    fonts_6 = pygame.font.SysFont('segoeui',14)
+    fonts_7 = pygame.font.SysFont('segoeui',20,bold=True)
+    fonts_8 = pygame.font.SysFont('segoeui',14)
+    fonts_9 = pygame.font.SysFont('segoeui',33)
+    fonts_10 = pygame.font.SysFont('segoeui',14)
+    fonts_11 = pygame.font.SysFont('segoeui',14)
+    fonts_12 = pygame.font.SysFont('segoeui',20,bold=True)
     
+    
+    font_surf = fonts.render('NEURODRIVE',True,(241,245,242))
+    font_surf2 = fonts_2.render('DESKTOP EDITION',True,(170,184,175))
+    font_surf3 = fonts_3.render('Teach AI to Drive',True,(241,245,242))
+    font_surf4 = fonts_4.render('Build,evolve and evaluate neural networks working on Evoulutionary Learning ',True,(170,184,175))
+    font_surf5 = fonts_5.render('Train AI',True,(241,245,242))
+    font_surf6 = fonts_6.render('Evolve a neural network using genetic algorithms .',True,(170,184,175))
+    font_surf7 = fonts_7.render('START TRAINING -->',True,(112,214,160))
+    font_surf8 = fonts_8.render('Grab your popcorn and watch a neural network learn to drive',True,(170,184,175))
+    font_surf9 = fonts_9.render('Test AI',True,(241,245,242))
+    font_surf10 = fonts_10.render('Test your trained neural network across six racing tracks.',True,(170,184,175))
+    font_surf11 = fonts_11.render("Dont have time to train your own model? Try our pretrained AI instead!",True,(170,184,175))
+    font_surf12 = fonts_12.render('START TESTING -->',True,(112,214,160))
+    # font_surf
+    
+    rect = pygame.Rect(70,340,560,230)
+    rect2 = pygame.Rect(800,340,560,230)
 
 
-#     diversity = cal_population_diversity(population)
-#     selected_candidate = selection(combines_fitness_list,100)
-#     new_generation = cross0ver(selected_candidate,population)
-
-#     com_fit_ar = np.array(combines_fitness_list)
-#     best_car_index.append(np.argmax(com_fit_ar))
-#     best_fitness.append(max(combines_fitness_list))
-
-#     population = new_generation
-#     if qualified :
-#            if g - last_test_gen >= 20:
-#                   print('Testing has started')
-#                   last_test_gen = g 
-#                   com_best_ar = np.array(best_fitness)
-#                   best_cargen_index = np.argmax(com_best_ar)
-
-#                   best_car_parameters = gen_parameters_l[-1][qualified[-1]]
-#                   weights , biases , output_weight , output_bias  = best_car_parameters
-#                   np.savez('best_car.npz',weights=weights,biases=biases,output_weight=output_weight,output_bias=output_bias)
-
-#                   starts = random_cords()
-
-#                   success_per = evaluation(best_car_parameters,20,starts,True,checkpoint_list)
-
-#                   if success_per  :
-#                          gen_tracker = False
-#                          np.savez('best_car.npz',weights=weights,biases=biases,output_weight=output_weight,output_bias=output_bias)
+    running = True
+    while running :
+         for event in pygame.event.get() :
+                    if event.type == pygame.QUIT:
+                        running = False  
+                    if event.type == pygame.MOUSEBUTTONDOWN :
                         
-#                   else :
-#                          total_generation = min(max(total_generation,g+100),hard_maxx)
+                        if event.button == 1 :
+                                if rect.collidepoint(event.pos) :
+                                    return 'training'
+                                elif rect2.collidepoint(event.pos) :
+                                    return 'testing'
+
+
+         pos = pygame.mouse.get_pos()
+         train_hover = rect.collidepoint(pos)
+         test_hover = rect2.collidepoint(pos)
+
+         if train_hover :
+               train_bg  = (35,53,43)
+               train_border = (112,214,160)
+         else :
+               train_bg  = (27,41,33)
+               train_border = (48,65,55)
+
+         if test_hover :
+               test_bg  = (35,53,43)
+               test_border = (112,214,160)
+         else :
+               test_bg  = (27,41,33)
+               test_border = (48,65,55)
+         
+
+
+         window.fill((17,23,19))
+         window.blit(font_surf,(20,45))
+         window.blit(font_surf2,(1300,40))
+         window.blit(font_surf3,(20,110))
+         window.blit(font_surf4,(25,180))
+         pygame.draw.rect(window,train_bg,rect,border_radius=14)
+         pygame.draw.rect(window,train_border,rect,width=1,border_radius=14)
+         pygame.draw.rect(window,test_bg,rect2,border_radius=14)
+         pygame.draw.rect(window,test_border,rect2,width=1,border_radius=14)
+         window.blit(font_surf5,(80,394))
+         window.blit(font_surf6,(84,450))
+         window.blit(font_surf7,(84,535))
+         window.blit(font_surf8,(84,465))
+         window.blit(nn_img,(80,347))
+         window.blit(nn_img,(810,347))
+         window.blit(font_surf9,(810,394))
+         window.blit(font_surf10,(814,450))
+         window.blit(font_surf11,(815,465))
+         window.blit(font_surf12,(814,535))
+
+         pygame.draw.line(window,(48,65,55),(94,510),(606,510),1)
+         pygame.draw.line(window,(48,65,55),(834,510),(1346,510),1)
+
                      
+         pygame.display.flip()
+
+selection  = landing_page()
+
+if selection == 'training' :
+      train_ai()
+
+elif selection == 'testing' :
+      
+    data = np.load('best_car.npz')
+    parameters = (data['weights'],data['biases'],data['output_weight'],data['output_bias'])
+
+    testing(parameters)
+
 
 
 
