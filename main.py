@@ -109,20 +109,41 @@ sensor_angles = [0,-90,-60,-30,30,60,90]
 
 
 def landing_page() :
+    nn_img = pygame.image.load('nn.png')
+    nn_img = pygame.transform.scale(nn_img,(32,32))
     fonts = pygame.font.SysFont('segoeui',30,bold=True)
-
+    fonts_2 = pygame.font.SysFont('segoeui',13)
+    fonts_3 = pygame.font.SysFont('segoeui',40,bold=True)
+    fonts_4 = pygame.font.SysFont('segoeui',19)
+    fonts_5 = pygame.font.SysFont('segouei',33)
+    fonts_6 = pygame.font.SysFont('segouei',18)
+    fonts_7 = pygame.font.SysFont('segouei',20,bold=True)
     font_surf = fonts.render('NEURODRIVE',True,(241,245,242))
-
-
+    font_surf2 = fonts_2.render('DESKTOP EDITION',True,(170,184,175))
+    font_surf3 = fonts_3.render('Teach AI to Drive',True,(241,245,242))
+    font_surf4 = fonts_4.render('Build,evolve and evaluate neural networks working on Evoulutionary Learning ',True,(170,184,175))
+    font_surf5 = fonts_5.render('Train AI',True,(241,245,242))
+    font_surf6 = fonts_6.render('Evolve a neural network using genetic algorithms and watch it learn to navigate racing tracks',True,(170,184,175))
+    font_surf7 = fonts_7.render('START TRAINING -->',True,(112,214,160))
+    rect = pygame.Rect(70,340,560,230)
     running = True
     while running :
          for event in pygame.event.get() :
                    if event.type == pygame.QUIT:
                      running = False     
          window.fill((17,23,19))
-         window.blit(font_surf,(70,45))
+         window.blit(font_surf,(20,45))
+         window.blit(font_surf2,(1300,40))
+         window.blit(font_surf3,(20,110))
+         window.blit(font_surf4,(25,180))
+         pygame.draw.rect(window,(27,41,33),rect,border_radius=14)
+         pygame.draw.rect(window,(48,65,55),rect,width=1,border_radius=14)
+         window.blit(font_surf5,(75,397))
+         window.blit(font_surf6,(76,430))
+         window.blit(font_surf7,(76,535))
+         window.blit(nn_img,(76,347))
 
-    pygame.display.filp()
+         pygame.display.flip()
 landing_page()
 
 
