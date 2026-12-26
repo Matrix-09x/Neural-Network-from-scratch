@@ -53,6 +53,11 @@ displat_track4 = pygame.transform.smoothscale(track_4,(490,276))
 testing_track = pygame.image.load('Testing_track.png')
 testing_track = pygame.transform.scale(testing_track,(1280,720))
 displat_track5 = pygame.transform.smoothscale(testing_track,(950,535))
+
+testing_track2 = pygame.image.load('testing_track2.png')
+testing_track2 = pygame.transform.scale(testing_track2,(1280,720))
+displat_track6 = pygame.transform.smoothscale(testing_track2,(950,535))
+
 # print(custom_track.get_size())
 road_mask1 = pygame.mask.from_threshold(custom_track,(40,40,40,255),(50,50,50,255))
 yellow_mask = pygame.mask.from_threshold(custom_track,(255,200,0,255),(30,30,30,255))
@@ -74,6 +79,9 @@ road_mask5 = pygame.mask.from_threshold(testing_track,(40,40,40,255),(50,50,50,2
 yellow_mask5 = pygame.mask.from_threshold(testing_track,(255,200,0,255),(30,30,30,255))
 road_mask5.draw(yellow_mask5,(0,0))
 
+road_mask6 = pygame.mask.from_threshold(testing_track2,(40,40,40,255),(50,50,50,255))
+yellow_mask6 = pygame.mask.from_threshold(testing_track2,(255,200,0,255),(30,30,30,255))
+road_mask6.draw(yellow_mask6,(0,0))
 
 
 # print(f'Road_mask | {road_mask1.get_at((592,643))}')
@@ -97,6 +105,27 @@ sensor_angles = [0,-90,-60,-30,30,60,90]
 # input_cords = [(940,150),(940,220),(940,290),(940,360),(940,430),(940,500),(940,570)]
 # hidden_cords =[(1060,150),(1060,210),(1060,270),(1060,330),(1060,390),(1060,450),(1060,510),(1060,570)]
 # output_cords = [(1190,250),(1190,315),(1190,385),(1190,455)]
+
+
+
+def landing_page() :
+    fonts = pygame.font.SysFont('segoeui',30,bold=True)
+
+    font_surf = fonts.render('NEURODRIVE',True,(241,245,242))
+
+
+    running = True
+    while running :
+         for event in pygame.event.get() :
+                   if event.type == pygame.QUIT:
+                     running = False     
+         window.fill((17,23,19))
+         window.blit(font_surf,(70,45))
+
+    pygame.display.filp()
+landing_page()
+
+
 
 
 def sensor_length_cal(car_x,car_y,rotate,sensorlength,surface,road_mask) :
@@ -923,7 +952,7 @@ def testing(parameters) :
       max_breaking  = 0.2
       timer  = 0
       frame_survived = 0
-      car_x =  640
+      car_x =  600
       car_y = 65 
       velocity = 0
       total_speed = 0 
@@ -947,12 +976,12 @@ def testing(parameters) :
             car_x -=  velocity * math.sin(math.radians(rotate))
             car_y -=  velocity * math.cos(math.radians(rotate))
 
-            if car_x > 642 and current_car_x <= 642  and current_car_y >= 20 and current_car_y <= 120 :
+            if car_x > 667 and current_car_x <= 667 and current_car_y >= 20 and current_car_y <= 100 :
                   break 
 
 
        
-            lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,642,20,120,'vertical','left')
+            lap_checker = lap_completion(current_car_x,current_car_y,car_x,car_y,667,20,100,'vertical','left')
 
             if lap_checker :
                   print('Car has finished an lap successfully')
@@ -968,7 +997,7 @@ def testing(parameters) :
             y_ends = []
 
             for i in sensor_angles :
-                  distance , x_end , y_end = sensor_length_cal(car_x,car_y,rotate+ i,sensor_length,testing_track,road_mask5)
+                  distance , x_end , y_end = sensor_length_cal(car_x,car_y,rotate+ i,sensor_length,testing_track2,road_mask6)
                   ditances.append(distance)
                   x_ends.append(x_end)
                   y_ends.append(y_end)
@@ -1017,7 +1046,7 @@ def testing(parameters) :
 
             # if  ((car_x- 640)**2/500**2) + ((car_y - 360 )**2/300**2) < 1 and ((car_x - 640)**2/400**2) + ((car_y-  360)**2/200**2) > 1  :
             if (car_x > 0 and car_x < 1280)  and (car_y > 0 and car_y  < 720)  :
-                cords = road_mask5.get_at((int(car_x),int(car_y))) 
+                cords = road_mask6.get_at((int(car_x),int(car_y))) 
                 if cords == 1 :
 
                     correct_position = True
@@ -1028,7 +1057,7 @@ def testing(parameters) :
                             
             window.fill('green')
 
-            window.blit(displat_track5,(0,0))
+            window.blit(displat_track6,(0,0))
 
             pygame.draw.rect(window,(10,14,28),(960,0,480,800))
 
@@ -1548,10 +1577,10 @@ def evaluation(best_car_parameters,run,starts,render,checkpoint_list) :
 
 
 
-data = np.load('best_car.npz')
-parameters = (data['weights'],data['biases'],data['output_weight'],data['output_bias'])
+# data = np.load('best_car.npz')
+# parameters = (data['weights'],data['biases'],data['output_weight'],data['output_bias'])
 
-testing(parameters)
+# testing(parameters)
 
 
 
