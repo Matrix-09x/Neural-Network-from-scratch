@@ -115,17 +115,33 @@ def landing_page() :
     fonts_2 = pygame.font.SysFont('segoeui',13)
     fonts_3 = pygame.font.SysFont('segoeui',40,bold=True)
     fonts_4 = pygame.font.SysFont('segoeui',19)
-    fonts_5 = pygame.font.SysFont('segouei',33)
-    fonts_6 = pygame.font.SysFont('segouei',18)
-    fonts_7 = pygame.font.SysFont('segouei',20,bold=True)
+    fonts_5 = pygame.font.SysFont('segoeui',33)
+    fonts_6 = pygame.font.SysFont('segoeui',14)
+    fonts_7 = pygame.font.SysFont('segoeui',20,bold=True)
+    fonts_8 = pygame.font.SysFont('segoeui',14)
+    fonts_9 = pygame.font.SysFont('segoeui',33)
+    fonts_10 = pygame.font.SysFont('segoeui',14)
+    fonts_11 = pygame.font.SysFont('segoeui',14)
+    fonts_12 = pygame.font.SysFont('segoeui',20,bold=True)
+    
+    
     font_surf = fonts.render('NEURODRIVE',True,(241,245,242))
     font_surf2 = fonts_2.render('DESKTOP EDITION',True,(170,184,175))
     font_surf3 = fonts_3.render('Teach AI to Drive',True,(241,245,242))
     font_surf4 = fonts_4.render('Build,evolve and evaluate neural networks working on Evoulutionary Learning ',True,(170,184,175))
     font_surf5 = fonts_5.render('Train AI',True,(241,245,242))
-    font_surf6 = fonts_6.render('Evolve a neural network using genetic algorithms and watch it learn to navigate racing tracks',True,(170,184,175))
+    font_surf6 = fonts_6.render('Evolve a neural network using genetic algorithms .',True,(170,184,175))
     font_surf7 = fonts_7.render('START TRAINING -->',True,(112,214,160))
+    font_surf8 = fonts_8.render('Grab your popcorn and watch a neural network learn to drive',True,(170,184,175))
+    font_surf9 = fonts_9.render('Test AI',True,(241,245,242))
+    font_surf10 = fonts_10.render('Test your trained neural network across six racing tracks.',True,(170,184,175))
+    font_surf11 = fonts_11.render("Dont have time to train your own model? Try our pretrained AI instead!",True,(170,184,175))
+    font_surf12 = fonts_12.render('START TESTING -->',True,(112,214,160))
+    # font_surf
+    
     rect = pygame.Rect(70,340,560,230)
+    rect2 = pygame.Rect(800,340,560,230)
+    
     running = True
     while running :
          for event in pygame.event.get() :
@@ -138,13 +154,25 @@ def landing_page() :
          window.blit(font_surf4,(25,180))
          pygame.draw.rect(window,(27,41,33),rect,border_radius=14)
          pygame.draw.rect(window,(48,65,55),rect,width=1,border_radius=14)
-         window.blit(font_surf5,(75,397))
-         window.blit(font_surf6,(76,430))
-         window.blit(font_surf7,(76,535))
-         window.blit(nn_img,(76,347))
+         pygame.draw.rect(window,(27,41,33),rect2,border_radius=14)
+         pygame.draw.rect(window,(48,65,55),rect2,width=1,border_radius=14)
+         window.blit(font_surf5,(80,394))
+         window.blit(font_surf6,(84,450))
+         window.blit(font_surf7,(84,535))
+         window.blit(font_surf8,(84,465))
+         window.blit(nn_img,(80,347))
+         window.blit(nn_img,(810,347))
+         window.blit(font_surf9,(810,394))
+         window.blit(font_surf10,(814,450))
+         window.blit(font_surf11,(815,465))
+         window.blit(font_surf12,(814,535))
+
+         pygame.draw.line(window,(48,65,55),(94,510),(606,510),1)
+         pygame.draw.line(window,(48,65,55),(834,510),(1346,510),1)
 
          pygame.display.flip()
 landing_page()
+         
 
 
 
