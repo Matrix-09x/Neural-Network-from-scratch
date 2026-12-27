@@ -428,7 +428,7 @@ def cal_population_diversity(population) :
 
 
 
-def training(car_parameters,checkpoint_list,render) :
+def training(car_parameters,checkpoint_list,render,font_3_render,font_7_render,combiend_fitness_list,combined_fitness) :
 
         track_1_dict = {
                 'car_x' : 577,
@@ -814,6 +814,7 @@ def training(car_parameters,checkpoint_list,render) :
                             window.blit(displat_track2,(500,35))
                             window.blit(displat_track3,(0,445))
                             window.blit(displat_track4,(500,445))
+
                             pygame.draw.rect(window,(10,14,28),(1000,0,440,800))
 
 
@@ -882,6 +883,21 @@ def training(car_parameters,checkpoint_list,render) :
                                 
                             window.blit(font_render,(1058,30))
                             window.blit(font_2_render,(1050 , 75))
+                            window.blit(font_3_render,(1010,750))
+                            window.blit(font_7_render,(1350,750))
+
+                            font_4_render = font_4.render(f'Current fitness score : {combined_fitness:.3f}',True,(100,220,140))
+                            if combiend_fitness_list == [] :
+                                                    font_5_render = font_5.render(f'Best fitness : -----',True,(100,220,140))
+                                                    font_6_render = font_6.render(f'Average fitness : -----',True,(100,220,140))
+                            else :
+                                                    font_5_render = font_5.render(f'Best fitness : {max(combiend_fitness_list):.3f}',True,(100,220,140))
+                                                    font_6_render = font_6.render(f'Average fitness : {sum(combiend_fitness_list)/len(combiend_fitness_list):.3f}',True,(100,220,140))
+                                                                                                                            
+                            window.blit(font_4_render,(1240,105))
+                            window.blit(font_5_render,(1010,770))
+                            window.blit(font_6_render,(1300,770))
+                                                                                                                  
 
                             pygame.display.flip()
                             clock.tick(60)
@@ -889,21 +905,8 @@ def training(car_parameters,checkpoint_list,render) :
 
 
 
-                            # window.blit(font_3_render,(910,105))
-                            # window.blit(font_7_render,(1190,105))
+                        
                                         
-                            # font_4_render = font_4.render(f'Current fitness score : {temp_fitness:.3f}',True,(100,220,140))
-                            # if fitness_scores == [] :
-                            #                         font_5_render = font_5.render(f'Best fitness : -----',True,(100,220,140))
-                            #                         font_6_render = font_6.render(f'Average fitness : -----',True,(100,220,140))
-                            # else :
-                            #                         font_5_render = font_5.render(f'Best fitness : {max(fitness_scores):.3f}',True,(100,220,140))
-                            #                         font_6_render = font_6.render(f'Average fitness : {sum(fitness_scores)/len(fitness_scores):.3f}',True,(100,220,140))
-                                                                                                                            
-                            # # window.blit(font_4_render,(910,600))
-                            # window.blit(font_5_render,(1156,600))
-                            # window.blit(font_6_render,(910,620))
-                                                                                                                  
                                             
                                                                                                        
                                             
@@ -927,7 +930,7 @@ def training(car_parameters,checkpoint_list,render) :
 def testing(parameters) :
 
       weights ,biases , output_weight , output_bias = parameters
-
+      print(displat_track6.get_size())
 
 
       rotate = 90
@@ -947,13 +950,17 @@ def testing(parameters) :
                         [(1380,270 +i*90) for i in range(4)]
                        
                        ]
+      test_passed = False
       while True :
-
 
             for event in pygame.event.get() :
                 if event.type == pygame.QUIT:
                         pygame.quit()
                         raise SystemExit
+
+                if event.type == pygame.KEYDOWN :
+                      if event.key == pygame.K_ESCAPE :
+                            return
             timer += 1
 
             frame_survived += 1
@@ -974,6 +981,7 @@ def testing(parameters) :
 
             if lap_checker :
                   print('Car has finished an lap successfully')
+                  test_passed = True
                   break 
 
 
@@ -1046,19 +1054,22 @@ def testing(parameters) :
                             
             window.fill('green')
 
-            window.blit(displat_track6,(0,0))
+            window.blit(displat_track6,(0,130))
 
             pygame.draw.rect(window,(10,14,28),(960,0,480,800))
+            testing_title = font.render('TESTING_MODE',True,(80,210,230))
+            window.blit(testing_title,(1058,30))
 
             rotated_image = pygame.transform.rotate(scaled_car_image,rotate)
             rotated_rect = rotated_image.get_rect()
 
-            rotated_rect.center =  (car_x*  0.7421875, car_y  * 0.7421875)
+            rotated_rect.center = (car_x * 0.7421875, car_y * 0.7421875 + 130)
             window.blit(rotated_image,rotated_rect)
             for x_e,y_e in zip(x_ends,y_ends) :
                                 
                 
-                pygame.draw.line(window,'yellow',(car_x * 0.7421875, car_y * 0.7421875),(x_e * 0.7421875, y_e * 0.7421875),width=1)                            
+                pygame.draw.line(window, 'yellow',(car_x * 0.7421875, car_y * 0.7421875 + 130),(x_e * 0.7421875, y_e * 0.7421875 + 130),width=1)
+                           
             
 
             for index, i in enumerate(network_cords[0]):
@@ -1134,7 +1145,31 @@ def testing(parameters) :
             pygame.display.flip()
             clock.tick(60)
 
+      if test_passed :
+            status_render = font_2.render('STATUS : PASSED',True,(100,220,140))
+      else :
+            status_render = font_2.render('STATUS : FAILED',True,(255,90,90))
 
+      window.blit(status_render,(1058,100))
+
+      pygame.display.flip()
+
+      result_screen = True
+
+      while result_screen :
+            for event in pygame.event.get() :
+                  if event.type == pygame.QUIT :
+                        pygame.quit()
+                        return
+                  
+                  if event.type == pygame.KEYDOWN:
+                      if event.key == pygame.K_RETURN or event.key == pygame.K_ESCAPE:
+                         result_screen = False
+
+
+            pygame.display.flip()
+            clock.tick(60)
+            
 def evaluation(best_car_parameters,run,starts,render,checkpoint_list) :
         weights , biases , output_weight , output_bias = best_car_parameters
         success = 0
@@ -1263,11 +1298,11 @@ def evaluation(best_car_parameters,run,starts,render,checkpoint_list) :
 
         # frame_survived = 0 
 
-        for i in range(0,run) :
+        for run_index in range(0,run) :
                 for index , track in enumerate(tracks) : 
-                    track['car_x'] = starts[i][0]
-                    track['car_y'] = starts[i][1]
-                    track['rotate']  = starts[i][2]
+                    track['car_x'] = starts[run_index][0]
+                    track['car_y'] = starts[run_index][1]
+                    track['rotate']  = starts[run_index][2]
                     track['total_distance'] = 0
                     track['frame_survived'] = 0
                     track['checkpoint_progress'] = 0
@@ -1278,7 +1313,7 @@ def evaluation(best_car_parameters,run,starts,render,checkpoint_list) :
                     track['finished'] = False
 
 
-
+                font_run_render = font_7.render(f'Run {run_index + 1} / {run}', True, (150, 180, 195))
                 offset_index = [(0,35),(500,35),(0,455),(500,455)]
                 input_cords_1  = [(1025, y) for y in range(115, 241, 18)]
                 hidden_cords_1 = [(1180, y) for y in range(115, 241, 18)]
@@ -1304,10 +1339,10 @@ def evaluation(best_car_parameters,run,starts,render,checkpoint_list) :
                          ]
                 while any(track.get('finished') == False for track in tracks ) :
 
-
-                    if event.type == pygame.QUIT:
-                            pygame.quit()
-                            raise SystemExit
+                    for event in pygame.event.get() :
+                        if event.type == pygame.QUIT:
+                                pygame.quit()
+                                raise SystemExit
                                 
                     for index,track in enumerate(tracks) :
 
@@ -1543,6 +1578,9 @@ def evaluation(best_car_parameters,run,starts,render,checkpoint_list) :
                                 
                             window.blit(font_render,(1058,30))
                             window.blit(font_2_render,(1050 , 75))
+                            font_success_render = font_7.render(f'Successful runs : {track_1_dict["success"]} / {run_index+1}',True,(150,180,195))
+                            window.blit(font_success_render,(1050,750))
+                            window.blit(font_run_render,(1350,750))
 
                             pygame.display.flip()
                             clock.tick(60)
@@ -1570,6 +1608,17 @@ def evaluation(best_car_parameters,run,starts,render,checkpoint_list) :
 
 
       
+checkpoint_list = [[[593,592,704,'vertical','left'],[219,593,701,'vertical','left'],[181,309,415,'vertical','left'],[732,71,175,'vertical','right'],[1062,623,700,'vertical','left'],[558,612,761,'horizontal','downward']],
+                    [[701,588,702,'vertical','left'],[645,439,541,'vertical','right'],[398,204,307,'vertical','left'],[217,12,156,'horizontal','upward'],[1029,9,102,'vertical','right'],[293,898,1001,'horizontal','downward']],
+                    [[702,590,701,'vertical','left'],[497,150,263,'horizontal','upward'],[275,8,123,'vertical','right'],[975,9,103,'vertical','right'],[1018,145,236,'vertical','left'],[530,1116,1249,'horizontal','downward']],
+                    [[640,577,664,'vertical','left'],[166,571,661,'vertical','left'],[315,179,287,'horizontal','upward'],[658,135,217,'vertical','right'],[275,1024,1110,'horizontal','downward'],[1118,426,516,'vertical','right']]
+                ]
+
+# starts = random_cords()
+# data = np.load('best_car.npz')
+# parameters = (data['weights'],data['biases'],data['output_weight'],data['output_bias'])
+# testing(parameters)
+
 
 def train_ai() :
 
@@ -1634,13 +1683,13 @@ def train_ai() :
             gen_parameters_l.append(population)
             combines_fitness_list = []
             combined_lap_counter = []
-
+            combined_fitness = 0
             qualified = []
             for index,popu in enumerate(population):
 
                 font_7_render = font_7.render(f'Car {index+1} / {len(population)}',True,(150,180,195))
                 render = True
-                track_1 , track_2 , track_3 , track_4 = training(popu,checkpoint_list,render)
+                track_1 , track_2 , track_3 , track_4 = training(popu,checkpoint_list,render,font_3_render,font_7_render,combines_fitness_list,combined_fitness)
                 combined_fitness = (track_1['fitness'] + track_2['fitness'] + track_3['fitness'] + track_4['fitness'])/4
                 combines_fitness_list.append(combined_fitness)
                 if all([track_1['lap_counter'] >= 1 , track_2['lap_counter'] >= 1 , track_3['lap_counter'] >= 1 , track_4['lap_counter'] >= 1 ]) :
@@ -1808,9 +1857,9 @@ if selection == 'training' :
 
 elif selection == 'testing' :
       
+
     data = np.load('best_car.npz')
     parameters = (data['weights'],data['biases'],data['output_weight'],data['output_bias'])
-
     testing(parameters)
 
 
