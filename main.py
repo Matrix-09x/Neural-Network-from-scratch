@@ -1738,7 +1738,7 @@ def train_ai() :
 
                 if training_results is None :
                       return
-                track_1 , track_2 , track_3 , track_4 = training(popu,checkpoint_list,render,font_3_render,font_7_render,combines_fitness_list,combined_fitness)
+                track_1 , track_2 , track_3 , track_4 = training_results
                 combined_fitness = (track_1['fitness'] + track_2['fitness'] + track_3['fitness'] + track_4['fitness'])/4
                 combines_fitness_list.append(combined_fitness)
                 if all([track_1['lap_counter'] >= 1 , track_2['lap_counter'] >= 1 , track_3['lap_counter'] >= 1 , track_4['lap_counter'] >= 1 ]) :
@@ -1785,7 +1785,7 @@ def train_ai() :
 
                         success_per = evaluation(best_car_parameters,20,starts,True,checkpoint_list)
 
-                        if success_per in None :
+                        if success_per is None :
                               return 
 
                         if success_per  :
@@ -1918,8 +1918,109 @@ def landing_page() :
 
 
 def evolutionary_page() :
+
+      target_string = ""
+      running_evolution = False
+
       progress = {'best' : '',
                   'done' : False}
+
+
+      input_box = pygame.Rect(450,300,540,55)
+      start_rect = pygame.Rect(620,390,200,55)
+      back_rect = pygame.Rect(70,680,120,45)
+
+      input_active = False 
+
+
+      while True :
+            for event in pygame.event.get() :
+
+                  if event.type == pygame.QUIT :
+                        pygame.quit()
+                        raise SystemExit
+
+                  if event.type == pygame.KEYDOWN :
+                        if event.key == pygame.K_ESCAPE :
+                              return
+
+                        if  input_active :
+                              if event.key == pygame.K_BACKSPACE :
+                                    target_string = target_string[:-1]
+
+                              elif event.key != pygame.K_RETURN :
+                                    if event.unicode in 'abcdefghijklmnopqrstuvwxyz ' :
+                                             target_string += event.unicode
+
+                  if event.type == pygame.MOUSEBUTTONDOWN :
+
+                        if input_box.collidepoint(event.pos) :
+                              input_active = True 
+                        else :
+                              input_active =False 
+
+                        if start_rect.collidepoint(event.pos) and not running_evolution :
+                              if target_string.strip() :
+                                    
+                                    progress = {'best' : '',
+                                                'done' : False}
+                  
+                                    thread = threading.Thread(target=run_evolution,args=(target_string,progress),daemon=True)
+
+                                    thread.start()
+                                    running_evolution = True
+                        if back_rect.collidepoint(event.pos) :
+                              return
+
+            window.fill((17,23,19))
+
+            title_font = pygame.font.SysFont('segoeui',40,bold=True)
+            body_font = pygame.font.SysFont('segoeui',20)
+            button_font = pygame.font.SysFont('segoeui',20,bold=True)
+
+                                                
+
+            title = title_font.render('Evolutionary Learning',True,(241,245,242))
+            subtitle = body_font.render('Enter a word and watch evolution discover it',True,(170,184,175))
+
+            window.blit(title,(450,140))
+            window.blit(subtitle,(450,205))
+
+            input_color = (112,214,160) if input_active else (48,65,55)
+
+            pygame.draw.rect(window,(27,41,33),input_box,border_radius=8)
+            pygame.draw.rect(window,input_color,input_box,width=2,border_radius=8)
+
+            input_text = body_font.render(target_string or 'Enter your target word... ',True,(241,245,242))
+            window.blit(input_text,(input_box.x + 15, input_box.y + 15))
+
+            instruction_font = pygame.font.SysFont('segoeui',14)
+
+            instruction = instruction_font.render('Only lowercase letters (a-z) and space are allowed',True,(170,184,175))
+
+            window.blit(instruction,(input_box.x,input_box.y+65))
+
+            pygame.draw.rect(window,(35,53,43),start_rect,border_radius=8)
+
+            start_text = button_font.render('START EVOLUTION',True,(112,214,160))
+            window.blit(start_text,(start_rect.x + 15,start_rect.y+ 14))
+
+            if running_evolution:
+                guess_text = title_font.render(progress['best'], True, (112, 214, 160))
+                window.blit(guess_text, (450, 510))
+
+            if progress['done']:
+                completed = body_font.render('Target discovered | ', True, (112, 214, 160))
+                window.blit(completed, (450, 580))
+
+            pygame.draw.rect(window,(27,41,33),back_rect,border_radius=8)
+
+            back_text = button_font.render('<BACk',True,(241,245,242))
+            window.blit(back_text, (back_rect.x + 15, back_rect.y + 10))
+
+            pygame.display.flip()
+            clock.tick(60)
+
 
 
 def model_selection_page() : 
@@ -2058,11 +2159,11 @@ while True :
 
         else :
               continue
-    elif page_choice == 'evolutionary' :
-        pass        
-
         parameters = (data['weights'],data['biases'],data['output_weight'],data['output_bias'])
         testing(parameters)
+    elif page_choice == 'evolutionary' :
+        evolutionary_page()
+
 
 pygame.quit()
 
