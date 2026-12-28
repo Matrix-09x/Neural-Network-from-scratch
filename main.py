@@ -8,7 +8,7 @@ import math
 import random
 
 import matplotlib.pyplot as plt
-
+import os
 pygame .init()
 
 
@@ -1899,6 +1899,71 @@ def landing_page() :
 
                      
          pygame.display.flip()
+
+def model_selection_page() : 
+      pretrained_available = os.path.exists('best_pretrained_car.npz')
+      trained_available = os.path.exists('best_car.npz')
+      title_font = pygame.font.SysFont('segoueui',40,bold=True)
+      heading_font = pygame.font.SysFont('segoueui',30,bold=True)
+      
+      body_font = pygame.font.SysFont('segoueui',17)
+      
+
+      title = title_font.render('Choose Your AI Model',True,(241,245,242))
+      subtitle = body_font.render('Select a neural network to evaluate on unseen track',True,(170,184,175))
+
+
+      pretrained_rect = pygame.Rect(70,320,560,250)
+      trained_rect = pygame.Rect(800,320,560,250)
+      back_rect = pygame.Rect(70,680,120,45)
+      
+      running = True 
+
+      while running :
+            for event in pygame.event.get() :
+                  if event.type == pygame.QUIT :
+                        pygame.quit()
+                        raise SystemExit
+
+                  if event.type == pygame.KEYDOWN :
+                        if event.key == pygame.K_ESCAPE :
+                            return 'back'
+
+                  if event.type == pygame.MOUSEBUTTONDOWN :
+                        if event.button == 1 :
+                              if pretrained_rect.collidepoint(event.pos)  :
+                                    if pretrained_available :
+                                          return 'pretrained'
+
+                              elif trained_rect.collidepoint(event.pos) :
+                                    if trained_available :
+                                          return ' trained'
+
+            
+                              elif back_rect.collidepoint(event.pos) :
+                                    return 'back'
+
+
+                  pos = pygame.mouse.get_pos()
+
+
+                  pretrained_hover = pretrained_rect.collidepoint(pos) 
+                  trained_hover =  trained_rect.collidepoint(pos)
+                  back_hover = back_rect.collidepoint(pos)
+
+
+                  window.fill((17,23,19))
+
+                  window.blit(title,(70,110))
+                  window.blit(subtitle,(75,180))
+
+                  pre_bg = (35,53,43) if pretrained_hover else (27,41,33)
+                  pre_border = (112,214,160) if pretrained_hover else (48,65,55)
+
+
+                  pygame.draw.rect(window,pre_bg,pretrained_rect,border_radius=14)
+
+                
 
 
 
