@@ -4,7 +4,9 @@ import numpy as np
 
 import math 
 
+import threading
 
+from evo import run_evolution
 import random
 
 import matplotlib.pyplot as plt
@@ -1834,6 +1836,8 @@ def landing_page() :
     font_surf10 = fonts_10.render('Test your trained neural network across six racing tracks.',True,(170,184,175))
     font_surf11 = fonts_11.render("Dont have time to train your own model? Try our pretrained AI instead!",True,(170,184,175))
     font_surf12 = fonts_12.render('START TESTING -->',True,(112,214,160))
+    evo_title = fonts_12.render('Evolutionary Learning',True,(241,245,242))
+    evo_desc = fonts_6.render('Explore how neural networks evolve across generation',True,(170,184,175))
     # font_surf
     
     rect = pygame.Rect(70,340,560,230)
@@ -1853,13 +1857,13 @@ def landing_page() :
                                 elif rect2.collidepoint(event.pos) :
                                     return 'testing'
                                 elif evo_rect.collidepoint(event.pos) :
-                                      return 'evoulutionary'
+                                      return 'evolutionary'
 
 
          pos = pygame.mouse.get_pos()
          train_hover = rect.collidepoint(pos)
          test_hover = rect2.collidepoint(pos)
-         
+         evo_hover = evo_rect.collidepoint(pygame.mouse.get_pos())
          if train_hover :
                train_bg  = (35,53,43)
                train_border = (112,214,160)
@@ -1875,6 +1879,7 @@ def landing_page() :
                test_border = (48,65,55)
          
 
+        #  evo_title = heading_font.render
 
          window.fill((17,23,19))
          window.blit(font_surf,(20,45))
@@ -1899,8 +1904,23 @@ def landing_page() :
          pygame.draw.line(window,(48,65,55),(94,510),(606,510),1)
          pygame.draw.line(window,(48,65,55),(834,510),(1346,510),1)
 
+         evo_bg = (35,53,43) if evo_hover else (27,41,33)
+         evo_border = (112,214,160) if evo_hover else (48,65,55)
+
+         pygame.draw.rect(window,evo_bg,evo_rect,border_radius=12)
+         pygame.draw.rect(window,evo_border,evo_rect,width=1,border_radius=12)
+
+         window.blit(evo_title,(evo_rect.x + 25 , evo_rect.y  + 15))
+         window.blit(evo_desc,(evo_rect.x + 25 , evo_rect.y + 58))
                      
          pygame.display.flip()
+
+
+
+def evolutionary_page() :
+      progress = {'best' : '',
+                  'done' : False}
+
 
 def model_selection_page() : 
       pretrained_available = os.path.exists('best_pretrained_car.npz')
@@ -2038,8 +2058,8 @@ while True :
 
         else :
               continue
-
-        
+    elif page_choice == 'evolutionary' :
+        pass        
 
         parameters = (data['weights'],data['biases'],data['output_weight'],data['output_bias'])
         testing(parameters)
