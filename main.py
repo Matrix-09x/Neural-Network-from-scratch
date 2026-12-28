@@ -141,17 +141,24 @@ def sensor_length_cal(car_x,car_y,rotate,sensorlength,surface,road_mask) :
 
 def random_cords() :
      rng = random.Random(42)
-     starts = []
+     base_starts = [(577,629,road_mask1),(668,647,road_mask2),(660,643,road_mask3),(590,619,road_mask4)]
+     
 
-     while len(starts) < 20 :
-          x = rng.uniform(562,592)
-          y = rng.uniform(614,644)
-          angle = rng.uniform(83,97)
+     all_starts = []
 
-          if road_mask1.get_at((int(x), int(y))) == 1 :
-               starts.append([x,y,angle])
+     for base_x,base_y ,road_mask in base_starts :
+        starts = []
+        while len(starts) < 20 :
+            x = rng.uniform(base_x - 15, base_x + 15)
+            y = rng.uniform(base_y - 15, base_y + 15)
+            angle = rng.uniform(83, 97)
 
-     return starts
+            if road_mask.get_at((int(x), int(y))) == 1 :
+                starts.append([x,y,angle])
+
+        all_starts.append(starts)
+
+     return all_starts
 
         
 
@@ -1008,7 +1015,8 @@ def testing(parameters) :
                         car_x -=  velocity * math.sin(math.radians(rotate))
                         car_y -=  velocity * math.cos(math.radians(rotate))
 
-
+                        if car_x > track['finish_x'] and current_car_x <= track['finish_x'] and current_car_y >= track['finish_y_min'] and current_car_y <= track['finish_y_max'] :
+                              break
 
                 
                         lap_checker = lap_completion(current_car_x, current_car_y,car_x, car_y,track['finish_x'],track['finish_y_min'],track['finish_y_max'],'vertical', 'left')
@@ -1340,9 +1348,9 @@ def evaluation(best_car_parameters,run,starts,render,checkpoint_list) :
 
         for run_index in range(0,run) :
                 for index , track in enumerate(tracks) : 
-                    track['car_x'] = starts[run_index][0]
-                    track['car_y'] = starts[run_index][1]
-                    track['rotate']  = starts[run_index][2]
+                    track['car_x'] = starts[index][run_index][0]
+                    track['car_y'] = starts[index][run_index][1]
+                    track['rotate']  = starts[index][run_index][2]
                     track['total_distance'] = 0
                     track['frame_survived'] = 0
                     track['checkpoint_progress'] = 0
@@ -1406,9 +1414,7 @@ def evaluation(best_car_parameters,run,starts,render,checkpoint_list) :
 
                                 track['frame_survived'] += 1
 
-                                for event in pygame.event.get() :
-                                    if event.type == pygame.QUIT :
-                                        running = False
+ 
 
 
                                     
@@ -1802,8 +1808,8 @@ def train_ai() :
 
 # data = np.load('best_car.npz')
 # parameters = (data['weights'],data['biases'],data['output_weight'],data['output_bias'])
-
-# testing(parameters)
+# starts = random_cords()
+# evaluation(parameters,20,starts,True,checkpoint_list)
 
 
                                                                                                        
@@ -1914,6 +1920,9 @@ def landing_page() :
          window.blit(evo_desc,(evo_rect.x + 25 , evo_rect.y + 58))
                      
          pygame.display.flip()
+random_parameters = population_func(1)[0]
+
+weights, biases, output_weight, output_bias = random_parameters
 
 
 
@@ -1959,7 +1968,7 @@ def evolutionary_page() :
                         else :
                               input_active =False 
 
-                        if start_rect.collidepoint(event.pos) and not running_evolution :
+                        if start_rect.collidepoint(event.pos) and (not running_evolution or progress['done']) :
                               if target_string.strip() :
                                     
                                     progress = {'best' : '',
@@ -2005,7 +2014,7 @@ def evolutionary_page() :
             start_text = button_font.render('START EVOLUTION',True,(112,214,160))
             window.blit(start_text,(start_rect.x + 15,start_rect.y+ 14))
 
-            if running_evolution:
+            if running_evolution or progress['done']:
                 guess_text = title_font.render(progress['best'], True, (112, 214, 160))
                 window.blit(guess_text, (450, 510))
 
@@ -2067,70 +2076,70 @@ def model_selection_page() :
                                     return 'back'
 
 
-                  pos = pygame.mouse.get_pos()
+            pos = pygame.mouse.get_pos()
 
 
-                  pretrained_hover = pretrained_rect.collidepoint(pos) 
-                  trained_hover =  trained_rect.collidepoint(pos)
-                  back_hover = back_rect.collidepoint(pos)
+            pretrained_hover = pretrained_rect.collidepoint(pos) 
+            trained_hover =  trained_rect.collidepoint(pos)
+            back_hover = back_rect.collidepoint(pos)
 
 
-                  window.fill((17,23,19))
+            window.fill((17,23,19))
 
-                  window.blit(title,(70,110))
-                  window.blit(subtitle,(75,180))
+            window.blit(title,(70,110))
+            window.blit(subtitle,(75,180))
 
-                  pre_bg = (35,53,43) if pretrained_hover else (27,41,33)
-                  pre_border = (112,214,160) if pretrained_hover else (48,65,55)
-
-
-                  pygame.draw.rect(window,pre_bg,pretrained_rect,border_radius=14)
-                  pygame.draw.rect(window,pre_border,pretrained_rect,width=1,border_radius=14)
+            pre_bg = (35,53,43) if pretrained_hover else (27,41,33)
+            pre_border = (112,214,160) if pretrained_hover else (48,65,55)
 
 
-                  pre_title = heading_font.render('Pretrained AI',True,(241,245,242))
-                  pre_desc = body_font.render('Use our best pretrained neural network',True,(170,184,175))
-                  pre_status_text = ('MODEL AVAILABLE' if pretrained_available else 'MODEL NOT FOUND')
-                  pre_status  = small_font.render(pre_status_text,True,(112,214,160) if pretrained_available else (255,90,90))
-                  pre_button = button_font.render('START TESTING -->',True,(112,214,160))
-                  window.blit(pre_title,(110,380))
-                  window.blit(pre_desc,(114,435))
-                  window.blit(pre_status,(114,480))
-                  window.blit(pre_button,(114,525))
+            pygame.draw.rect(window,pre_bg,pretrained_rect,border_radius=14)
+            pygame.draw.rect(window,pre_border,pretrained_rect,width=1,border_radius=14)
 
 
-                  trained_bg = (35,53,43) if trained_hover and trained_available else (27,41,33)
-                  trained_border = (112,214,160) if trained_hover and trained_available else (48,65,55)
+            pre_title = heading_font.render('Pretrained AI',True,(241,245,242))
+            pre_desc = body_font.render('Use our best pretrained neural network',True,(170,184,175))
+            pre_status_text = ('MODEL AVAILABLE' if pretrained_available else 'MODEL NOT FOUND')
+            pre_status  = small_font.render(pre_status_text,True,(112,214,160) if pretrained_available else (255,90,90))
+            pre_button = button_font.render('START TESTING -->',True,(112,214,160))
+            window.blit(pre_title,(110,380))
+            window.blit(pre_desc,(114,435))
+            window.blit(pre_status,(114,480))
+            window.blit(pre_button,(114,525))
 
-                  pygame.draw.rect(window, trained_bg, trained_rect, border_radius=14)
-                  pygame.draw.rect(window, trained_border, trained_rect, width=1, border_radius=14)
 
-                  trained_title = heading_font.render('My Trained AI', True, (241,245,242))
+            trained_bg = (35,53,43) if trained_hover and trained_available else (27,41,33)
+            trained_border = (112,214,160) if trained_hover and trained_available else (48,65,55)
 
-                  trained_desc = body_font.render('Test the neural network you trained yourself.',True, (170,184,175))
+            pygame.draw.rect(window, trained_bg, trained_rect, border_radius=14)
+            pygame.draw.rect(window, trained_border, trained_rect, width=1, border_radius=14)
 
-                  trained_status_text = ('YOUR MODEL IS READY' if trained_available else 'TRAIN A MODEL FIRST')
+            trained_title = heading_font.render('My Trained AI', True, (241,245,242))
 
-                  trained_status = small_font.render(trained_status_text,True, (112,214,160) if trained_available else (170,184,175))
+            trained_desc = body_font.render('Test the neural network you trained yourself.',True, (170,184,175))
 
-                  trained_button = button_font.render('START TESTING -->', True,(112,214,160) if trained_available else (100,110,103))
+            trained_status_text = ('YOUR MODEL IS READY' if trained_available else 'TRAIN A MODEL FIRST')
 
-                  window.blit(trained_title, (840,380))
-                  window.blit(trained_desc, (844,435))
-                  window.blit(trained_status, (844,480))
-                  window.blit(trained_button, (844,525))
+            trained_status = small_font.render(trained_status_text,True, (112,214,160) if trained_available else (170,184,175))
 
-                    
-                  back_bg = (35,53,43) if back_hover else (27,41,33)
+            trained_button = button_font.render('START TESTING -->', True,(112,214,160) if trained_available else (100,110,103))
 
-                  pygame.draw.rect(window, back_bg, back_rect, border_radius=8)
+            window.blit(trained_title, (840,380))
+            window.blit(trained_desc, (844,435))
+            window.blit(trained_status, (844,480))
+            window.blit(trained_button, (844,525))
 
-                  back_text = button_font.render('< BACK', True, (241,245,242))
+            
+            back_bg = (35,53,43) if back_hover else (27,41,33)
 
-                  window.blit(back_text, (87,690))
+            pygame.draw.rect(window, back_bg, back_rect, border_radius=8)
 
-                  pygame.display.flip()
-                  clock.tick(60)
+            back_text = button_font.render('< BACK', True, (241,245,242))
+
+            window.blit(back_text, (87,690))
+
+            pygame.display.flip()
+            clock.tick(60)
 
 while True : 
     page_choice  = landing_page()
