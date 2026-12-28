@@ -1838,7 +1838,7 @@ def landing_page() :
     
     rect = pygame.Rect(70,340,560,230)
     rect2 = pygame.Rect(800,340,560,230)
-
+    evo_rect = pygame.Rect(500,620,440,100)
 
     running = True
     while running :
@@ -1852,12 +1852,14 @@ def landing_page() :
                                     return 'training'
                                 elif rect2.collidepoint(event.pos) :
                                     return 'testing'
+                                elif evo_rect.collidepoint(event.pos) :
+                                      return 'evoulutionary'
 
 
          pos = pygame.mouse.get_pos()
          train_hover = rect.collidepoint(pos)
          test_hover = rect2.collidepoint(pos)
-
+         
          if train_hover :
                train_bg  = (35,53,43)
                train_border = (112,214,160)
@@ -1903,15 +1905,15 @@ def landing_page() :
 def model_selection_page() : 
       pretrained_available = os.path.exists('best_pretrained_car.npz')
       trained_available = os.path.exists('best_car.npz')
-      title_font = pygame.font.SysFont('segoueui',40,bold=True)
-      heading_font = pygame.font.SysFont('segoueui',30,bold=True)
+      title_font = pygame.font.SysFont('segoeui',40,bold=True)
+      heading_font = pygame.font.SysFont('segoeui',30,bold=True)
       
-      body_font = pygame.font.SysFont('segoueui',17)
-      
+      body_font = pygame.font.SysFont('segoeui',17)
+      small_font = pygame.font.SysFont('segoeui',15)
 
       title = title_font.render('Choose Your AI Model',True,(241,245,242))
       subtitle = body_font.render('Select a neural network to evaluate on unseen track',True,(170,184,175))
-
+      button_font = pygame.font.SysFont('segoeui',20,bold=True)
 
       pretrained_rect = pygame.Rect(70,320,560,250)
       trained_rect = pygame.Rect(800,320,560,250)
@@ -1937,7 +1939,7 @@ def model_selection_page() :
 
                               elif trained_rect.collidepoint(event.pos) :
                                     if trained_available :
-                                          return ' trained'
+                                          return 'trained'
 
             
                               elif back_rect.collidepoint(event.pos) :
@@ -1962,10 +1964,52 @@ def model_selection_page() :
 
 
                   pygame.draw.rect(window,pre_bg,pretrained_rect,border_radius=14)
+                  pygame.draw.rect(window,pre_border,pretrained_rect,width=1,border_radius=14)
 
-                
+
+                  pre_title = heading_font.render('Pretrained AI',True,(241,245,242))
+                  pre_desc = body_font.render('Use our best pretrained neural network',True,(170,184,175))
+                  pre_status_text = ('MODEL AVAILABLE' if pretrained_available else 'MODEL NOT FOUND')
+                  pre_status  = small_font.render(pre_status_text,True,(112,214,160) if pretrained_available else (255,90,90))
+                  pre_button = button_font.render('START TESTING -->',True,(112,214,160))
+                  window.blit(pre_title,(110,380))
+                  window.blit(pre_desc,(114,435))
+                  window.blit(pre_status,(114,480))
+                  window.blit(pre_button,(114,525))
 
 
+                  trained_bg = (35,53,43) if trained_hover and trained_available else (27,41,33)
+                  trained_border = (112,214,160) if trained_hover and trained_available else (48,65,55)
+
+                  pygame.draw.rect(window, trained_bg, trained_rect, border_radius=14)
+                  pygame.draw.rect(window, trained_border, trained_rect, width=1, border_radius=14)
+
+                  trained_title = heading_font.render('My Trained AI', True, (241,245,242))
+
+                  trained_desc = body_font.render('Test the neural network you trained yourself.',True, (170,184,175))
+
+                  trained_status_text = ('YOUR MODEL IS READY' if trained_available else 'TRAIN A MODEL FIRST')
+
+                  trained_status = small_font.render(trained_status_text,True, (112,214,160) if trained_available else (170,184,175))
+
+                  trained_button = button_font.render('START TESTING -->', True,(112,214,160) if trained_available else (100,110,103))
+
+                  window.blit(trained_title, (840,380))
+                  window.blit(trained_desc, (844,435))
+                  window.blit(trained_status, (844,480))
+                  window.blit(trained_button, (844,525))
+
+                    
+                  back_bg = (35,53,43) if back_hover else (27,41,33)
+
+                  pygame.draw.rect(window, back_bg, back_rect, border_radius=8)
+
+                  back_text = button_font.render('< BACK', True, (241,245,242))
+
+                  window.blit(back_text, (87,690))
+
+                  pygame.display.flip()
+                  clock.tick(60)
 
 while True : 
     page_choice  = landing_page()
@@ -1978,11 +2022,31 @@ while True :
 
     elif page_choice == 'testing' :
 
-        data = np.load('best_car.npz')
+        model_choice = model_selection_page()
+
+        if model_choice == 'back' :
+              continue
+
+        if model_choice == 'pretrained' :
+
+              data= np.load('best_pretrained_car.npz')
+
+
+        elif model_choice == 'trained' :
+ 
+              data= np.load('best_car.npz')
+
+        else :
+              continue
+
+        
+
         parameters = (data['weights'],data['biases'],data['output_weight'],data['output_bias'])
         testing(parameters)
 
 pygame.quit()
+
+        
         
 
 
