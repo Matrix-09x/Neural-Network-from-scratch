@@ -5,16 +5,36 @@ import numpy as np
 import math 
 
 import threading
-
+import sys
 from evo import run_evolution
 import random
-
+import shutil
 import matplotlib.pyplot as plt
 import os
 pygame .init()
 
 
+APP_DATA = os.path.join(os.getenv('APPDATA'), 'NeuroDrive')
+os.makedirs(APP_DATA, exist_ok=True)
 
+USER_MODEL_PATH = os.path.join(APP_DATA, 'best_car.npz')
+
+if not os.path.exists(USER_MODEL_PATH):
+    if getattr(sys, 'frozen', False):
+        BASE_PATH = sys._MEIPASS
+    else:
+        BASE_PATH = os.path.dirname(os.path.abspath(__file__))
+
+    shutil.copy2(os.path.join(BASE_PATH, 'best_car.npz'),USER_MODEL_PATH)
+
+
+if getattr(sys, 'frozen', False):
+    BASE_PATH = sys._MEIPASS
+else:
+    BASE_PATH = os.path.dirname(os.path.abspath(__file__))
+
+def resource_path(filename):
+    return os.path.join(BASE_PATH, filename)
 
 font  = pygame.font.Font(None,40)
 
@@ -33,30 +53,30 @@ window = pygame.display.set_mode((1440,800))
 clock = pygame.time.Clock()
 
 
-car_image = pygame.image.load('car.png')
+car_image = pygame.image.load(resource_path('car.png')) 
 scaled_car_image = pygame.transform.scale(car_image,(39,27))
 
-custom_track = pygame.image.load('cutomtrack.png')
+custom_track = pygame.image.load(resource_path('cutomtrack.png'))
 custom_track = pygame.transform.scale(custom_track,(1280,720))
 displat_track = pygame.transform.smoothscale(custom_track,(490,276))
 # print(custom_track.get_at((640,360)))
-track_2 = pygame.image.load('Track2.png')
+track_2 = pygame.image.load(resource_path('Track2.png'))
 track_2 = pygame.transform.scale(track_2,(1280,720))
 displat_track2 = pygame.transform.smoothscale(track_2,(490,276))
 
-track_3 = pygame.image.load('Track3.png')
+track_3 = pygame.image.load(resource_path('Track3.png'))
 track_3 = pygame.transform.scale(track_3,(1280,720))
 displat_track3 = pygame.transform.smoothscale(track_3,(490,276))
 
-track_4 = pygame.image.load('Track4.png')
+track_4 = pygame.image.load(resource_path('Track4.png'))
 track_4 = pygame.transform.scale(track_4,(1280,720))
 displat_track4 = pygame.transform.smoothscale(track_4,(490,276))
 
-testing_track = pygame.image.load('Testing_track.png')
+testing_track = pygame.image.load(resource_path('Testing_track.png'))
 testing_track = pygame.transform.scale(testing_track,(1280,720))
 displat_track5 = pygame.transform.smoothscale(testing_track,(950,535))
 
-testing_track2 = pygame.image.load('testing_track2.png')
+testing_track2 = pygame.image.load(resource_path('testing_track2.png'))
 testing_track2 = pygame.transform.scale(testing_track2,(1280,720))
 displat_track6 = pygame.transform.smoothscale(testing_track2,(950,535))
 
@@ -1665,7 +1685,7 @@ checkpoint_list = [[[593,592,704,'vertical','left'],[219,593,701,'vertical','lef
                 ]
 
 # starts = random_cords()
-# data = np.load('best_car.npz')
+# data = np.load(USER_MODEL_PATH)
 # parameters = (data['weights'],data['biases'],data['output_weight'],data['output_bias'])
 # testing(parameters)
 
@@ -1785,7 +1805,7 @@ def train_ai() :
 
                         best_car_parameters = gen_parameters_l[-1][qualified[-1]]
                         weights , biases , output_weight , output_bias  = best_car_parameters
-                        np.savez('best_car.npz',weights=weights,biases=biases,output_weight=output_weight,output_bias=output_bias)
+                        np.savez(USER_MODEL_PATH,weights=weights,biases=biases,output_weight=output_weight,output_bias=output_bias)
 
                         starts = random_cords()
 
@@ -1796,7 +1816,7 @@ def train_ai() :
 
                         if success_per  :
                                 gen_tracker = False
-                                np.savez('best_car.npz',weights=weights,biases=biases,output_weight=output_weight,output_bias=output_bias)
+                                np.savez(USER_MODEL_PATH,weights=weights,biases=biases,output_weight=output_weight,output_bias=output_bias)
                                 
                         else :
                                 total_generation = min(max(total_generation,g+100),hard_maxx)
@@ -1806,7 +1826,7 @@ def train_ai() :
 
 
 
-# data = np.load('best_car.npz')
+# data = np.load(USER_MODEL_PATH)
 # parameters = (data['weights'],data['biases'],data['output_weight'],data['output_bias'])
 # starts = random_cords()
 # evaluation(parameters,20,starts,True,checkpoint_list)
@@ -1814,7 +1834,7 @@ def train_ai() :
 
                                                                                                        
 def landing_page() :
-    nn_img = pygame.image.load('nn.png')
+    nn_img = pygame.image.load(resource_path('nn.png'))
     nn_img = pygame.transform.scale(nn_img,(32,32))
     fonts = pygame.font.SysFont('segoeui',30,bold=True)
     fonts_2 = pygame.font.SysFont('segoeui',13)
@@ -1920,9 +1940,6 @@ def landing_page() :
          window.blit(evo_desc,(evo_rect.x + 25 , evo_rect.y + 58))
                      
          pygame.display.flip()
-random_parameters = population_func(1)[0]
-
-weights, biases, output_weight, output_bias = random_parameters
 
 
 
@@ -2033,8 +2050,8 @@ def evolutionary_page() :
 
 
 def model_selection_page() : 
-      pretrained_available = os.path.exists('best_pretrained_car.npz')
-      trained_available = os.path.exists('best_car.npz')
+      pretrained_available = os.path.exists(resource_path('best_pretrained_car.npz'))
+      trained_available = os.path.exists(USER_MODEL_PATH)
       title_font = pygame.font.SysFont('segoeui',40,bold=True)
       heading_font = pygame.font.SysFont('segoeui',30,bold=True)
       
@@ -2159,12 +2176,12 @@ while True :
 
         if model_choice == 'pretrained' :
 
-              data= np.load('best_pretrained_car.npz')
+              data= np.load(resource_path('best_pretrained_car.npz'))
 
 
         elif model_choice == 'trained' :
  
-              data= np.load('best_car.npz')
+              data= np.load(USER_MODEL_PATH)
 
         else :
               continue
